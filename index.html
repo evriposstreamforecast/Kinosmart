@@ -72,6 +72,11 @@
   .board span.b{background:#d32f2f; color:#fff; border-color:#d32f2f}
   .board span.s{background:#2e9e4f; color:#fff; border-color:#2e9e4f}
   .board span.s.d{box-shadow:inset 0 0 0 3px #f2c200}
+  .heat{display:grid; grid-template-columns:repeat(10,1fr); gap:3px; margin-top:8px; max-width:420px}
+  .heat div{aspect-ratio:1; border-radius:7px; border:1px solid rgba(160,80,80,.25); display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.05}
+  .heat b{font-size:13px} .heat small{font-size:9px; opacity:.85}
+  .heatlg{display:flex; gap:2px; margin-top:8px; font-size:10px; max-width:420px}
+  .heatlg span{flex:1; text-align:center; padding:2px 0; border-radius:4px; border:1px solid rgba(160,80,80,.2)}
   .legend{display:flex; gap:12px; flex-wrap:wrap; font-size:12px; color:var(--muted); margin-top:6px}
   .legend i{display:inline-block; width:11px; height:11px; border-radius:50%; margin-right:4px; vertical-align:-1px}
   .drawline:first-child{border-top:0}
@@ -102,7 +107,7 @@
 </head>
 <body>
 <header>
-  <h1>ΚΙΝΟ Έλεγχος <span style="font-size:11px;opacity:.7">v14</span></h1>
+  <h1>ΚΙΝΟ Έλεγχος <span style="font-size:11px;opacity:.7">v15</span></h1>
   <button id="btnSettings" aria-label="Ρυθμίσεις">⚙︎</button>
 </header>
 
@@ -230,6 +235,16 @@
     <div class="card row">
       <div style="flex:1" class="muted">Οι πιο πρόσφατες κληρώσεις</div>
       <button class="btn small" id="btnReload">Ανανέωση</button>
+    </div>
+    <div class="card">
+      <div class="row"><strong style="flex:1">Θερμότητα νούμερων</strong>
+        <select id="heatN" style="width:auto">
+          <option value="10">10 κληρώσεις</option><option value="20" selected>20 κληρώσεις</option>
+          <option value="50">50 κληρώσεις</option><option value="100">100 κληρώσεις</option><option value="200">200 κληρώσεις</option>
+        </select></div>
+      <div class="muted" id="heatInfo" style="font-size:12px;margin-top:4px"></div>
+      <div class="heat" id="heatGrid"></div>
+      <div class="heatlg" id="heatLegend"></div>
     </div>
     <div id="drawsList"></div>
   </section>
@@ -523,11 +538,35 @@
   }
 
   // ---------- Πρόσφατες κληρώσεις ----------
+  // ---------- Θερμότητα ----------
+  let recent = [], heatN = store.get('kino.heatN.v1', 20);
+  $('#heatN').value = String(heatN);
+  const heatColor = t => `rgb(${255 - Math.round(55 * t)},${255 - Math.round(225 * t)},${255 - Math.round(225 * t)})`;
+  function renderHeat(){
+    const D = recent.slice(0, heatN); if (!D.length){ $('#heatGrid').innerHTML = ''; return; }
+    const cnt = new Array(81).fill(0); D.forEach(d => d.nums.forEach(x => cnt[x]++));
+    const mx = Math.max(1, ...cnt.slice(1)), mn = Math.min(...cnt.slice(1)), span = Math.max(1, mx - mn), tt = k => (k - mn) / span;
+    let g = '';
+    for (let n = 1; n <= 80; n++){ const t = tt(cnt[n]);
+      g += `<div style="background:${heatColor(t)};color:${t > 0.55 ? '#fff' : '#3a1a1a'}"><b>${n}</b><small>${cnt[n]}</small></div>`; }
+    $('#heatGrid').innerHTML = g;
+    const steps = span <= 11 ? Array.from({ length: span + 1 }, (_, k) => mn + k) : Array.from({ length: 9 }, (_, i) => Math.round(mn + i * span / 8));
+    $('#heatLegend').innerHTML = steps.map(k => `<span style="background:${heatColor(tt(k))};color:${tt(k) > 0.55 ? '#fff' : '#3a1a1a'}">${k}</span>`).join('');
+    const a = D[D.length - 1], b = D[0], top = [...cnt.keys()].slice(1).sort((x, y) => cnt[y] - cnt[x]);
+    $('#heatInfo').innerHTML = `${D.length} κληρώσεις (${fmtTime(a.time)} – ${fmtTime(b.time)}) · μικρός αριθμός = εμφανίσεις, μέσος όρος ${(D.length / 4).toFixed(1).replace('.', ',')}<br>` +
+      `Πιο ζεστά: <b>${top.slice(0, 5).map(x => x + ' (' + cnt[x] + ')').join(', ')}</b> · πιο κρύα: <b>${top.slice(-5).reverse().map(x => x + ' (' + cnt[x] + ')').join(', ')}</b>` +
+      (D.length < heatN ? `<br><span style="color:var(--danger)">Βρέθηκαν μόνο ${D.length} κληρώσεις.</span>` : '');
+  }
+  $('#heatN').addEventListener('change', () => {
+    heatN = +$('#heatN').value; store.set('kino.heatN.v1', heatN);
+    if (recent.length >= heatN) renderHeat(); else loadRecent();
+  });
   async function loadRecent(){
     const el = $('#drawsList');
     el.innerHTML = '<div class="card empty">Φόρτωση…</div>';
     try{
-      const draws = await fetchLastN(20);
+      recent = await fetchLastN(Math.max(20, heatN)); renderHeat();
+      const draws = recent.slice(0, 20);
       el.dataset.loaded = '1';
       const anySecond = draws.some(d => d.second);
       el.innerHTML = '<div class="card"><div class="legend" style="margin-top:0"><span><i style="background:#f2c200"></i>Κληρωθέντα</span><span><i style="background:#d32f2f"></i>KINO Bonus</span><span><i style="background:#2e9e4f"></i>2η ευκαιρία</span></div>' +
@@ -547,6 +586,8 @@
     return out + '</div>';
   }
   $('#btnReload').addEventListener('click', loadRecent);
+  setInterval(() => { if (document.hidden || $('#tab-draws').hidden || !recent.length) return;
+    if (Date.now() - recent[0].time > 5 * 60e3 + 20e3) loadRecent(); }, 60e3);
 
   // ---------- Ρυθμίσεις ----------
   $('#btnSettings').addEventListener('click', () => { $('#apiBase').value = apiBase; $('#backup').value = ''; $('#settingsSheet').classList.add('open'); });
