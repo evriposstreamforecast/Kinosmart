@@ -107,7 +107,7 @@
 </head>
 <body>
 <header>
-  <h1>ΚΙΝΟ Έλεγχος <span style="font-size:11px;opacity:.7">v16</span></h1>
+  <h1>ΚΙΝΟ Έλεγχος <span style="font-size:11px;opacity:.7">v17</span></h1>
   <button id="btnSettings" aria-label="Ρυθμίσεις">⚙︎</button>
 </header>
 
@@ -867,11 +867,15 @@
       $('#sxGen').hidden = false; renderGen(); $('#sxGen').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }));
   }
-  function sixesHtml(sixes, hitSet, st){
+  const OCOL = ['#e53935', '#1e88e5', '#43a047', '#fb8c00', '#8e24aa', '#00acc1', '#6d4c41', '#d81b60', '#7cb342', '#3949ab',
+    '#f4511e', '#039be5', '#c0ca33', '#5e35b1', '#00897b', '#ffb300', '#546e7a', '#ad1457', '#2e7d32', '#ef6c00'];
+  const octChip = i => `<span style="display:inline-block;min-width:26px;padding:1px 5px;border-radius:6px;background:${OCOL[i % OCOL.length]};color:#fff;font-size:11px;font-weight:700;text-align:center">Ο${i + 1}</span>`;
+  function sixesHtml(sixes, hitSet, st, oc){
     return sixes.map((s, i) => {
       const h = hitSet ? s.filter(x => hitSet.has(x)).length : null, K = s.length;
       const bad = st && (st[i][0] > 1 || st[i][1] > 1);
-      return `<div class="sixrow"><span class="muted" style="width:22px">${i + 1}</span>${ballsHtml(s, hitSet)}` +
+      const style = oc && oc[i] != null ? ` style="border-left:5px solid ${OCOL[oc[i] % OCOL.length]};padding-left:6px;background:${OCOL[oc[i] % OCOL.length]}14"` : '';
+      return `<div class="sixrow"${style}>${oc && oc[i] != null ? octChip(oc[i]) : `<span class="muted" style="width:22px">${i + 1}</span>`}${ballsHtml(s, hitSet)}` +
         (h != null ? `<span class="badge${h >= 3 ? ' good' : ''}">${h}/${K}</span>` : '') +
         (st ? `<span style="font-size:10px;line-height:1.2;text-align:right;color:${bad ? 'var(--danger)' : 'var(--muted)'}">${K}/${K}×${st[i][0]}<br>${K - 1}/${K}×${st[i][1]}</span>` : '') + '</div>';
     }).join('');
@@ -990,12 +994,12 @@
     const octs = pick.map(m => ({ mask: m, nums: posOf(m).map(i => nums[i]) }));
     const targets = [...new Set(pick.flatMap(m => subs(posOf(m), 5)))];
     const ok = lvl === 'OE' ? (c, t) => PC[c & t] >= 4 : (c, t) => (c & t) === t;
-    let colsM = null, cols;
+    let colsM = null, cols, colsOct = null;
     if (OTPL.includes(lvl)){
-      const seen = new Set(); cols = [];
-      for (const o of octs) for (const p of SYS[lvl]){ const c = p.map(k => o.nums[k - 1]), key = c.slice().sort((a, b) => a - b).join(','); if (!seen.has(key)){ seen.add(key); cols.push(c); } }
+      const seen = new Set(); cols = []; colsOct = [];
+      octs.forEach((o, oi) => { for (const p of SYS[lvl]){ const c = p.map(k => o.nums[k - 1]), key = c.slice().sort((a, b) => a - b).join(','); if (!seen.has(key)){ seen.add(key); cols.push(c); colsOct.push(oi); } } });
     } else { colsM = coverMin(targets, ok, lvl === 'OE' ? 4 : 2); cols = colsM.map(c => posOf(c).map(i => nums[i])); }
-    return { octs, nCold, nPool: n, fallback, R, after: after.length, cols, colsM, targets: targets.length, T: targets, ok, toNums: c => posOf(c).map(i => nums[i]), posOf };
+    return { octs, nCold, nPool: n, fallback, R, after: after.length, cols, colsM, colsOct, targets: targets.length, T: targets, ok, toNums: c => posOf(c).map(i => nums[i]), posOf };
   }
   function renderGen5(){
     if (!sxSel.own){ sxSel.draw = { ...sxSel.draw, order: sxSel.draw.order.slice() }; sxSel.own = true; }
@@ -1008,12 +1012,13 @@
       (sxSet.need5 ? ` · με τουλάχιστον ένα 5/8 στις 100 προηγούμενες: <b>${o.fallback ? 0 : o.nPool}</b>` : '') + '<br>' +
       (o.fallback ? `<span style="color:var(--danger)">Καμία κατάλληλη· κρατήθηκαν οι ${o.nPool} πιο «κρύες» (${o.R} κληρώσεις χωρίς 4+).</span><br>` : '') +
       `Επιλέχθηκαν ${o.octs.length} απλωμένες σε όλο το σύνολο (1η, …, τελευταία):<br>` +
-      o.octs.map((x, i) => `${i + 1}. <b>${x.nums.join(' ')}</b>`).join('<br>');
+      o.octs.map((x, i) => `<span style="display:inline-flex;gap:6px;align-items:center;margin-top:3px">${octChip(i)} <b style="color:${OCOL[i % OCOL.length]}">${x.nums.join(' ')}</b></span>`).join('<br>');
     $('#sxFiltInfo').textContent = `${o.targets} πεντάδες-στόχοι. Το φίλτρο ιστορικού δεν εφαρμόζεται στο Mode 5.`;
     $('#sxCost').textContent = `${o.cols.length} ${kindName(o.cols[0].length)} · ${eur(o.cols.length * pay.price)} ανά κλήρωση · έως ${eur(o.cols.length * pay.price * sxSet.max)} για ${sxSet.max} κληρώσεις`;
     const per = SYS[sxSet.sys].length, dup = OTPL.includes(sxSet.sys) && o.cols.length < per * o.octs.length ? ` (${per * o.octs.length - o.cols.length} ίδιες στήλες σε διαφορετικές οκτάδες μετρήθηκαν μία φορά)` : '';
     if (dup) $('#sxCost').textContent += dup;
-    if (OTPL.includes(sxSet.sys)){ $('#sxList').innerHTML = sixesHtml(o.cols); return; }
+    sxSel.colsOct = o.colsOct;
+    if (OTPL.includes(sxSet.sys)){ $('#sxList').innerHTML = sixesHtml(o.cols, null, null, o.colsOct); return; }
     $('#sxList').innerHTML = sixesHtml(o.cols) +
       `<div class="row" style="margin-top:8px"><button class="btn small secondary" id="sxMore">Ψάξε για λιγότερες εξάδες</button><span class="muted" id="sxMoreInfo" style="flex:1"></span></div>`;
     $('#sxMore').addEventListener('click', () => {
@@ -1068,7 +1073,7 @@
     if (!sxSel) return;
     const d = sxSel.draw;
     tracks.unshift({ id: uid(), src: d.id, srcTime: d.time, order: d.order, sys: sxSet.sys, mode: sxSel.mode || 1, startAfter: latestId,
-      max: Math.max(10, sxSet.max), common: sxSel.mode === 6 ? 5 : sxSet.common, created: Date.now(), cols: sxSel.mode === 5 ? sxSel.cols : undefined });
+      max: Math.max(10, sxSet.max), common: sxSel.mode === 6 ? 5 : sxSet.common, created: Date.now(), cols: sxSel.mode === 5 ? sxSel.cols : undefined, colsOct: sxSel.mode === 5 ? sxSel.colsOct : undefined });
     store.set(LS_TRACK, tracks); renderTracks();
     status(`${sxSel.mode === 6 ? 'Η στήλη ' + (sxSel.col % 10) + ' μπήκε' : sxSel.mode >= 4 ? 'Η κλήρωση ' + d.id + ' (Mode ' + sxSel.mode + ') μπήκε' : sxSel.mode === 3 ? 'Τα κρύα νούμερα έως την κλήρωση ' + d.id + ' μπήκαν' : sxSel.mode === 2 ? 'Τα ζεστά νούμερα έως την κλήρωση ' + d.id + ' μπήκαν' : 'Η κλήρωση ' + d.id + ' μπήκε'} σε παρακολούθηση (σύστημα ${SYSNAME[sxSet.sys]}) από την κλήρωση ${latestId + 1}.`, 'ok');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1112,7 +1117,7 @@
         </div>
         ${e.rows.length ? '<table class="t" style="margin-top:10px"><tr><th>Κλήρωση</th><th>Κοινά/' + t.order.length + '</th><th>Καλύτερη</th><th>Κέρδος</th></tr>' +
           e.rows.map(r => `<tr${r.c >= t.common ? ' class="hot"' : ''}><td>${r.d.id}<div class="muted" style="font-size:11px">${fmtTime(r.d.time)}</div></td><td>${r.c}</td><td>${r.best}/${K}</td><td>${eur(r.win)}</td></tr>`).join('') + '</table>' : ''}
-        <details><summary>Οι ${kindName(K)}${last ? ' (επιτυχίες στην κλήρωση ' + last.d.id + ')' : ''}</summary>${sixesHtml(e.sx, last ? new Set(last.d.nums) : null)}</details>
+        <details><summary>Οι ${kindName(K)}${last ? ' (επιτυχίες στην κλήρωση ' + last.d.id + ')' : ''}</summary>${sixesHtml(e.sx, last ? new Set(last.d.nums) : null, null, t.colsOct)}</details>
         <div class="row" style="margin-top:10px"><div style="flex:1"></div><button class="btn small danger" data-del="${t.id}">Διαγραφή</button></div>
       </div>`;
     }).join('');
