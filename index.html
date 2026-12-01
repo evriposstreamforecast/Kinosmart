@@ -107,7 +107,7 @@
 </head>
 <body>
 <header>
-  <h1>ΚΙΝΟ Έλεγχος <span style="font-size:11px;opacity:.7">v15</span></h1>
+  <h1>ΚΙΝΟ Έλεγχος <span style="font-size:11px;opacity:.7">v16</span></h1>
   <button id="btnSettings" aria-label="Ρυθμίσεις">⚙︎</button>
 </header>
 
@@ -628,16 +628,24 @@
   const F10 = [[1,2,3,4,5],[6,7,8,9,10],[11,12,13,14,15],[16,17,18,19,20],[1,2,6,11,16],[3,4,7,12,17],[5,8,9,13,18],[10,14,15,19,20],[1,8,9,12,19],[2,7,14,15,18]];
   const SYS = { A: SXR['6_3'], B: SXR['8_4'], C: SXR['7_4'], D: SXR['6_4'], E: F10, F: F10.slice(0, 6),
     OX: [[1,2,3,4,5,6]], OE: [[1,2,3,4,5,6]], O3: [[1,2,3,4,5,6],[1,2,3,4,7,8],[1,2,5,6,7,8]],
+    O7: [[1,2,3,4,5,7],[1,2,3,5,6,8],[1,2,4,5,6,7],[1,2,4,5,7,8],[1,3,4,5,6,8],[1,3,5,6,7,8],[2,3,4,6,7,8]],
+    O12: [[1,2,3,4,5,7],[1,2,3,4,6,7],[1,2,3,4,7,8],[1,2,3,5,6,8],[1,2,4,5,6,8],[1,2,5,6,7,8],[1,3,4,5,6,8],[1,3,5,6,7,8],[1,4,5,6,7,8],[2,3,4,5,6,7],[2,3,4,5,7,8],[2,3,4,6,7,8]],
+    F11: [[1,2,4,5,6],[1,2,4,7,8],[1,2,5,6,8],[1,2,5,7,8],[1,3,4,5,8],[1,3,4,6,7],[1,3,6,7,8],[2,3,4,5,7],[2,3,4,6,8],[2,3,5,6,7],[4,5,6,7,8]],
     P5: [[1,2,3,6,8],[1,2,4,6,8],[1,3,4,5,7],[2,3,4,6,8],[2,5,6,7,8]],
     S7: [[1,2,3,4,5,7],[1,2,3,5,6,8],[1,2,4,5,6,7],[1,2,4,5,7,8],[1,3,4,5,6,8],[1,3,5,6,7,8],[2,3,4,6,7,8]] };
-  const SYSNAME = { A: 'Α', B: 'Β', C: 'Γ', D: 'Δ', E: '5×10', F: '5×6', P5: 'Πεντάδες', S7: 'Εξάδες', OX: '5+ → 5/6', OE: '5+ → 4/6', O3: '3 ανά οκτάδα' };
+  const SYSNAME = { A: 'Α', B: 'Β', C: 'Γ', D: 'Δ', E: '5×10', F: '5×6', P5: 'Πεντάδες', S7: 'Εξάδες', OX: '5+ → 5/6', OE: '5+ → 4/6', O3: '3 εξάδες', O7: '7 εξάδες', O12: '12 εξάδες', F11: '11 πεντάδες' };
   const SYSDESC = { A: '14 εξάδες · αν βγουν 6 από τα 20 → σίγουρα ≥ 3/6', B: '30 εξάδες · αν βγουν 8 από τα 20 → σίγουρα ≥ 4/6',
     C: '49 εξάδες · αν βγουν 7 από τα 20 → σίγουρα ≥ 4/6', D: '90 εξάδες · αν βγουν 6 από τα 20 → σίγουρα ≥ 4/6',
     E: '10 πεντάδες · αν βγουν 6 από τα 20 → 3/5 στο 85% των περιπτώσεων',
-    OX: 'Αν κάποια από τις οκτάδες φέρει 5+, σίγουρα 5/6 (μέγιστη απόδοση)', O3: '3 εξάδες ανά οκτάδα (θέσεις 1-2-3-4-5-6, 1-2-3-4-7-8, 1-2-5-6-7-8): αν η οκτάδα φέρει 5/8 σίγουρο 4/6 και 32% για 5/6· με 6/8 96% για 5/6', OE: 'Οι λιγότερες εξάδες ώστε, αν κάποια από τις οκτάδες φέρει 5+, να υπάρχει σίγουρα ≥ 4/6',
+    OX: 'Αν κάποια από τις οκτάδες φέρει 5+, σίγουρα 5/6 (μέγιστη απόδοση)',
+    O3: '3 εξάδες ανά οκτάδα · 5/8 → σίγουρο 4/6, 32% για 5/6 · 6/8 → 96% για 5/6, 11% για 6/6',
+    O7: '7 εξάδες ανά οκτάδα · 4/8 → σίγουρο 4/6 · 5/8 → 68% για 5/6 · 6/8 → σίγουρο 5/6, 25% για 6/6',
+    O12: '12 εξάδες ανά οκτάδα · 5/8 → σίγουρο 5/6 · 6/8 → 43% για 6/6 · 7/8 → σίγουρο 6/6',
+    F11: '11 πεντάδες ανά οκτάδα · 4/8 → 71% για 4/5 · 5/8 → σίγουρο 4/5, 20% για 5/5 · 6/8 → σίγουρο 5/5', OE: 'Οι λιγότερες εξάδες ώστε, αν κάποια από τις οκτάδες φέρει 5+, να υπάρχει σίγουρα ≥ 4/6',
     P5: '5 πεντάδες από τα 8 της στήλης · αν βγουν 5 από τα 8 → σίγουρα ≥ 4/5', S7: '7 εξάδες από τα 8 της στήλης · αν βγουν 4 από τα 8 → σίγουρα ≥ 4/6', F: '6 πεντάδες · αν βγουν 6 από τα 20 → 3/5 στο 65% των περιπτώσεων' };
   const SYSORDER = ['E', 'F', 'A', 'B', 'C', 'D', 'P5', 'S7'];
-  const sysList = () => sxSet.mode === 5 ? ['O3', 'OE'] : sxSet.mode === 6 ? ['P5', 'S7'] : ['E', 'F', 'A', 'B', 'C', 'D'];
+  const OTPL = ['O3', 'O7', 'O12', 'F11'];
+  const sysList = () => sxSet.mode === 5 ? OTPL : sxSet.mode === 6 ? ['P5', 'S7'] : ['E', 'F', 'A', 'B', 'C', 'D'];
   const kindName = k => k === 5 ? 'πεντάδες' : 'εξάδες';
   const LS_TRACK = 'kino.sx.tracks.v1', LS_PAY = 'kino.sx.pay.v1', LS_SXSET = 'kino.sx.set.v1';
   let tracks = store.get(LS_TRACK, []);
@@ -789,7 +797,7 @@
   $('#sxDays').addEventListener('change', () => { saveSx(); loadLong(); });
   function renderSysBtns(){
     if (!sysList().includes(sxSet.sys)) sxSet.sys = sysList()[0];
-    $('#sxSysBtns').innerHTML = sysList().map(s => `<button type="button" data-s="${s}" class="${s === sxSet.sys ? 'on' : ''}">${SYSNAME[s]}<small>${s[0] === 'O' ? (s === 'O3' ? 'σύνολο ' + 3 * sxSet.octN + ' εξάδες' : s === 'OX' ? 'μέγιστη απόδοση' : 'ελάχιστες εξάδες') : SYS[s].length + ' ' + kindName(SYS[s][0].length)}</small></button>`).join('');
+    $('#sxSysBtns').innerHTML = sysList().map(s => `<button type="button" data-s="${s}" class="${s === sxSet.sys ? 'on' : ''}">${SYSNAME[s]}<small>${OTPL.includes(s) ? 'σύνολο ' + SYS[s].length * sxSet.octN : s[0] === 'O' ? (s === 'OX' ? 'μέγιστη απόδοση' : 'ελάχιστες εξάδες') : SYS[s].length + ' ' + kindName(SYS[s][0].length)}</small></button>`).join('');
     $('#sxSysDesc').textContent = SYSDESC[sxSet.sys];
     $('#sxSysBtns').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { sxSet.sys = b.dataset.s; saveSx(); renderSysBtns(); renderGen(); }));
   }
@@ -983,9 +991,9 @@
     const targets = [...new Set(pick.flatMap(m => subs(posOf(m), 5)))];
     const ok = lvl === 'OE' ? (c, t) => PC[c & t] >= 4 : (c, t) => (c & t) === t;
     let colsM = null, cols;
-    if (lvl === 'O3'){
+    if (OTPL.includes(lvl)){
       const seen = new Set(); cols = [];
-      for (const o of octs) for (const p of SYS.O3){ const c = p.map(k => o.nums[k - 1]), key = c.slice().sort((a, b) => a - b).join(','); if (!seen.has(key)){ seen.add(key); cols.push(c); } }
+      for (const o of octs) for (const p of SYS[lvl]){ const c = p.map(k => o.nums[k - 1]), key = c.slice().sort((a, b) => a - b).join(','); if (!seen.has(key)){ seen.add(key); cols.push(c); } }
     } else { colsM = coverMin(targets, ok, lvl === 'OE' ? 4 : 2); cols = colsM.map(c => posOf(c).map(i => nums[i])); }
     return { octs, nCold, nPool: n, fallback, R, after: after.length, cols, colsM, targets: targets.length, T: targets, ok, toNums: c => posOf(c).map(i => nums[i]), posOf };
   }
@@ -1002,10 +1010,10 @@
       `Επιλέχθηκαν ${o.octs.length} απλωμένες σε όλο το σύνολο (1η, …, τελευταία):<br>` +
       o.octs.map((x, i) => `${i + 1}. <b>${x.nums.join(' ')}</b>`).join('<br>');
     $('#sxFiltInfo').textContent = `${o.targets} πεντάδες-στόχοι. Το φίλτρο ιστορικού δεν εφαρμόζεται στο Mode 5.`;
-    $('#sxCost').textContent = `${o.cols.length} εξάδες · ${eur(o.cols.length * pay.price)} ανά κλήρωση · έως ${eur(o.cols.length * pay.price * sxSet.max)} για ${sxSet.max} κληρώσεις`;
-    const dup = sxSet.sys === 'O3' && o.cols.length < 3 * o.octs.length ? ` (${3 * o.octs.length - o.cols.length} ίδιες εξάδες σε διαφορετικές οκτάδες μετρήθηκαν μία φορά)` : '';
+    $('#sxCost').textContent = `${o.cols.length} ${kindName(o.cols[0].length)} · ${eur(o.cols.length * pay.price)} ανά κλήρωση · έως ${eur(o.cols.length * pay.price * sxSet.max)} για ${sxSet.max} κληρώσεις`;
+    const per = SYS[sxSet.sys].length, dup = OTPL.includes(sxSet.sys) && o.cols.length < per * o.octs.length ? ` (${per * o.octs.length - o.cols.length} ίδιες στήλες σε διαφορετικές οκτάδες μετρήθηκαν μία φορά)` : '';
     if (dup) $('#sxCost').textContent += dup;
-    if (sxSet.sys === 'O3'){ $('#sxList').innerHTML = sixesHtml(o.cols); return; }
+    if (OTPL.includes(sxSet.sys)){ $('#sxList').innerHTML = sixesHtml(o.cols); return; }
     $('#sxList').innerHTML = sixesHtml(o.cols) +
       `<div class="row" style="margin-top:8px"><button class="btn small secondary" id="sxMore">Ψάξε για λιγότερες εξάδες</button><span class="muted" id="sxMoreInfo" style="flex:1"></span></div>`;
     $('#sxMore').addEventListener('click', () => {
@@ -1123,7 +1131,7 @@
       const K = e.sx[0].length, topH = K === 5 ? 4 : 5;
       a.n++; a.draws += e.rows.length; a.cost += e.cost; a.won += e.won;
       a.top += e.rows.filter(r => r.best >= topH).length; a.any += e.rows.filter(r => r.win > 0).length; });
-    const keys = [1, 2, 3, 4, 5, 6].flatMap(m => SYSORDER.map(s => s + '|' + m)).filter(k => agg[k]);
+    const keys = Object.keys(agg).sort((a, b) => a.split('|')[1] - b.split('|')[1] || Object.keys(SYS).indexOf(a.split('|')[0]) - Object.keys(SYS).indexOf(b.split('|')[0]));
     if (!keys.length){ $('#sxPerf').innerHTML = ''; return; }
     const tot = keys.reduce((a, s) => ({ cost: a.cost + agg[s].cost, won: a.won + agg[s].won }), { cost: 0, won: 0 });
     $('#sxPerf').innerHTML = `<div class="card"><strong>Συνολική απόδοση</strong>
