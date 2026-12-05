@@ -107,7 +107,7 @@
 </head>
 <body>
 <header>
-  <h1>ΚΙΝΟ Έλεγχος <span style="font-size:11px;opacity:.7">v19</span></h1>
+  <h1>ΚΙΝΟ Έλεγχος <span style="font-size:11px;opacity:.7">v20</span></h1>
   <button id="btnSettings" aria-label="Ρυθμίσεις">⚙︎</button>
 </header>
 
@@ -205,7 +205,9 @@
         <div style="flex:1"><label for="sxMax">Κληρώσεις παρακολούθησης (τουλάχιστον 10)</label><input type="number" id="sxMax" min="10" max="100" value="10"></div>
       </div>
       <div id="sxOctWrap" hidden><label for="sxOctN">Πόσες οκτάδες (απλωμένες σε όλο το σύνολο)</label><input type="number" id="sxOctN" min="1" max="20" value="10">
-        <label class="row" style="color:var(--ink);margin-top:8px"><input type="checkbox" id="sxNeed5" style="width:20px;height:20px"> Μόνο οκτάδες με τουλάχιστον ένα 5/8 στις 100 κληρώσεις πριν την επιλεγμένη</label></div>
+        <label class="row" style="color:var(--ink);margin-top:8px"><input type="checkbox" id="sxNeed5" style="width:20px;height:20px"> Μόνο οκτάδες με τουλάχιστον ένα 5/8 στις 100 κληρώσεις πριν την επιλεγμένη</label>
+        <label class="row" style="color:var(--ink);margin-top:8px"><input type="checkbox" id="sxLagOn" style="width:20px;height:20px"> Μόνο οκτάδες με τελευταίο 5/8+ πριν από</label>
+        <div class="row"><input type="number" id="sxLagMin" min="1" max="100" value="38" style="flex:1"><span class="muted">έως</span><input type="number" id="sxLagMax" min="1" max="100" value="44" style="flex:1"><span class="muted">κληρώσεις από την επιλεγμένη</span></div></div>
       <label class="row" style="color:var(--ink);margin-top:10px"><input type="checkbox" id="sxFilt" style="width:20px;height:20px">
         Φίλτρο ιστορικού: κάθε στήλη το πολύ ένα 6/6 και ένα 5/6 (πεντάδες: ένα 5/5 και ένα 4/5)</label>
       <div class="row"><div style="flex:1"><label for="sxFiltN">Έλεγχος στις τελευταίες κληρώσεις</label><input type="number" id="sxFiltN" min="5" max="300" value="100"></div></div>
@@ -660,8 +662,8 @@
   const cache = new Map();           // drawId -> κλήρωση
   let latestId = 0, sxSel = null, sxTimer = null, sxBusy = false;
 
-  $('#sxThr').value = sxSet.thr; $('#sxCommon').value = sxSet.common; if (!SYS[sxSet.sys]) sxSet.sys = 'E'; if (!sxSet.mode) sxSet.mode = 1; if (sxSet.filt === undefined) sxSet.filt = true; if (!sxSet.filtN) sxSet.filtN = 100; if (!sxSet.rmin) sxSet.rmin = 125; if (!sxSet.rmax) sxSet.rmax = 150; if (!sxSet.days) sxSet.days = 7; if (!sxSet.octN || sxSet.octN === 3) sxSet.octN = 10; if (sxSet.need5 === undefined) sxSet.need5 = true;
-  $('#sxOctN').value = sxSet.octN; $('#sxNeed5').checked = sxSet.need5;
+  $('#sxThr').value = sxSet.thr; $('#sxCommon').value = sxSet.common; if (!SYS[sxSet.sys]) sxSet.sys = 'E'; if (!sxSet.mode) sxSet.mode = 1; if (sxSet.filt === undefined) sxSet.filt = true; if (!sxSet.filtN) sxSet.filtN = 100; if (!sxSet.rmin) sxSet.rmin = 125; if (!sxSet.rmax) sxSet.rmax = 150; if (!sxSet.days) sxSet.days = 7; if (!sxSet.octN || sxSet.octN === 3) sxSet.octN = 10; if (sxSet.need5 === undefined) sxSet.need5 = true; if (sxSet.lagOn === undefined) sxSet.lagOn = true; if (!sxSet.lagMin) sxSet.lagMin = 38; if (!sxSet.lagMax) sxSet.lagMax = 44;
+  $('#sxOctN').value = sxSet.octN; $('#sxNeed5').checked = sxSet.need5; $('#sxLagOn').checked = sxSet.lagOn; $('#sxLagMin').value = sxSet.lagMin; $('#sxLagMax').value = sxSet.lagMax;
   $('#sxRuleMin').value = sxSet.rmin; $('#sxRuleMax').value = sxSet.rmax; $('#sxDays').value = sxSet.days;
   $('#sxFilt').checked = sxSet.filt; $('#sxFiltN').value = sxSet.filtN;
   $('#sxMax').value = Math.max(10, sxSet.max);
@@ -807,13 +809,13 @@
   }
   function saveSx(){
     Object.assign(sxSet, { thr: +$('#sxThr').value || 7, common: +$('#sxCommon').value || 6, sys: sxSet.sys, mode: sxSet.mode, filt: $('#sxFilt').checked, filtN: Math.min(300, Math.max(5, +$('#sxFiltN').value || 100)),
-      rmin: +$('#sxRuleMin').value || 125, rmax: +$('#sxRuleMax').value || 150, days: Math.min(30, Math.max(2, +$('#sxDays').value || 7)), octN: Math.min(20, Math.max(1, +$('#sxOctN').value || 10)), need5: $('#sxNeed5').checked,
+      rmin: +$('#sxRuleMin').value || 125, rmax: +$('#sxRuleMax').value || 150, days: Math.min(30, Math.max(2, +$('#sxDays').value || 7)), octN: Math.min(20, Math.max(1, +$('#sxOctN').value || 10)), need5: $('#sxNeed5').checked, lagOn: $('#sxLagOn').checked, lagMin: Math.max(1, +$('#sxLagMin').value || 38), lagMax: Math.max(1, +$('#sxLagMax').value || 44),
       max: Math.max(10, +$('#sxMax').value || 10) });
     store.set(LS_SXSET, sxSet);
   }
   ['sxThr', 'sxCommon'].forEach(id => $('#' + id).addEventListener('change', () => { saveSx(); renderDelays(); renderTracks(); }));
   $('#sxOctN').addEventListener('change', () => renderSysBtns());
-  ['sxMax', 'sxFilt', 'sxFiltN', 'sxOctN', 'sxNeed5'].forEach(id => $('#' + id).addEventListener('change', () => { saveSx(); renderGen(); }));
+  ['sxMax', 'sxFilt', 'sxFiltN', 'sxOctN', 'sxNeed5', 'sxLagOn', 'sxLagMin', 'sxLagMax'].forEach(id => $('#' + id).addEventListener('change', () => { saveSx(); renderGen(); }));
 
   const common = (a, b) => { const s = new Set(b); let c = 0; for (const x of a) if (s.has(x)) c++; return c; };
   const eur = v => (v < 0 ? '−' : '') + Math.abs(v).toFixed(2).replace('.', ',') + '€';
@@ -985,6 +987,15 @@
     const nCold = cold.length;
     let with5 = cold;
     if (sxSet.need5 && before.length) with5 = cold.filter(o => before.some(m => PC[o & m] >= 5));
+    // τελευταίο 5/8+ πριν από lagMin–lagMax κληρώσεις (1 = η κλήρωση αμέσως πριν την επιλεγμένη)
+    let nLag = null, lagEmpty = false;
+    if (sxSet.lagOn && before.length){
+      const lagOf = o => { for (let q = before.length - 1; q >= 0; q--) if (PC[o & before[q]] >= 5) return before.length - q; return Infinity; };
+      const lo = Math.min(sxSet.lagMin, sxSet.lagMax), hi = Math.max(sxSet.lagMin, sxSet.lagMax);
+      const lagged = cold.filter(o => { const g = lagOf(o); return g >= lo && g <= hi; });
+      nLag = lagged.length;
+      if (lagged.length) with5 = lagged; else lagEmpty = true;
+    }
     let pool = with5, fallback = false, R = after.length;
     if (!pool.length){   // καμία οκτάδα σε όλο το διάστημα: οι πιο «κρύες»
       fallback = true; const run = new Int16Array(OCTM.length); R = 0;
@@ -1003,17 +1014,19 @@
       const seen = new Set(); cols = []; colsOct = [];
       octs.forEach((o, oi) => { for (const p of SYS[lvl]){ const c = p.map(k => o.nums[k - 1]), key = c.slice().sort((a, b) => a - b).join(','); if (!seen.has(key)){ seen.add(key); cols.push(c); colsOct.push(oi); } } });
     } else { colsM = coverMin(targets, ok, lvl === 'OE' ? 4 : 2); cols = colsM.map(c => posOf(c).map(i => nums[i])); }
-    return { octs, nCold, nPool: n, fallback, R, after: after.length, cols, colsM, colsOct, targets: targets.length, T: targets, ok, toNums: c => posOf(c).map(i => nums[i]), posOf };
+    return { octs, nCold, nLag, lagEmpty, nPool: n, fallback, R, after: after.length, cols, colsM, colsOct, targets: targets.length, T: targets, ok, toNums: c => posOf(c).map(i => nums[i]), posOf };
   }
   function renderGen5(){
     if (!sxSel.own){ sxSel.draw = { ...sxSel.draw, order: sxSel.draw.order.slice() }; sxSel.own = true; }
-    const key5 = [sxSel.src.id, sxSet.sys, sxSet.octN, sxSet.need5, latestId].join('|');
+    const key5 = [sxSel.src.id, sxSet.sys, sxSet.octN, sxSet.need5, sxSet.lagOn, sxSet.lagMin, sxSet.lagMax, latestId].join('|');
     let o = sxSel.o5 && sxSel.o5.key === key5 ? sxSel.o5 : oct5(sxSel.src, sxSet.octN, sxSet.sys);
     o.key = key5; sxSel.o5 = o; sxSel.cols = o.cols;
     $('#sxGenTitle').textContent = `Στήλες της κλήρωσης ${sxSel.src.id} (κρύες οκτάδες)`;
     $('#sxSrc').innerHTML = `Mode 5 · ${fmtTime(sxSel.src.time)} · καθυστέρηση ${sxSel.delay} · ${o.after} κληρώσεις από τότε<br>` +
       `Οκτάδες χωρίς 4+ από την τελευταία κλήρωση μέχρι την επιλεγμένη: <b>${o.nCold}</b>` +
-      (sxSet.need5 ? ` · με τουλάχιστον ένα 5/8 στις 100 προηγούμενες: <b>${o.fallback ? 0 : o.nPool}</b>` : '') + '<br>' +
+      (sxSet.lagOn && o.nLag != null ? ` · με τελευταίο 5/8+ πριν ${Math.min(sxSet.lagMin, sxSet.lagMax)}–${Math.max(sxSet.lagMin, sxSet.lagMax)} κληρώσεις: <b>${o.nLag}</b>` +
+        (o.lagEmpty ? ' <span style="color:var(--danger)">(καμία· χρησιμοποιήθηκε το φίλτρο χωρίς αυτό)</span>' : '') :
+        sxSet.need5 ? ` · με τουλάχιστον ένα 5/8 στις 100 προηγούμενες: <b>${o.fallback ? 0 : o.nPool}</b>` : '') + '<br>' +
       (o.fallback ? `<span style="color:var(--danger)">Καμία κατάλληλη· κρατήθηκαν οι ${o.nPool} πιο «κρύες» (${o.R} κληρώσεις χωρίς 4+).</span><br>` : '') +
       `Επιλέχθηκαν ${o.octs.length} απλωμένες σε όλο το σύνολο (1η, …, τελευταία):<br>` +
       o.octs.map((x, i) => `<span style="display:inline-flex;gap:6px;align-items:center;margin-top:3px">${octChip(i)} <b style="color:${OCOL[i % OCOL.length]}">${x.nums.join(' ')}</b></span>`).join('<br>');
