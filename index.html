@@ -107,7 +107,7 @@
 </head>
 <body>
 <header>
-  <h1>ΚΙΝΟ Έλεγχος <span style="font-size:11px;opacity:.7">v22</span></h1>
+  <h1>ΚΙΝΟ Έλεγχος <span style="font-size:11px;opacity:.7">v23</span></h1>
   <button id="btnSettings" aria-label="Ρυθμίσεις">⚙︎</button>
 </header>
 
@@ -883,13 +883,16 @@
   const OCOL = ['#e53935', '#1e88e5', '#43a047', '#fb8c00', '#8e24aa', '#00acc1', '#6d4c41', '#d81b60', '#7cb342', '#3949ab',
     '#f4511e', '#039be5', '#c0ca33', '#5e35b1', '#00897b', '#ffb300', '#546e7a', '#ad1457', '#2e7d32', '#ef6c00'];
   const octChip = i => `<span style="display:inline-block;min-width:26px;padding:1px 5px;border-radius:6px;background:${OCOL[i % OCOL.length]};color:#fff;font-size:11px;font-weight:700;text-align:center">Ο${i + 1}</span>`;
-  function sixesHtml(sixes, hitSet, st, oc){
+  function sixesHtml(sixes, hitSet, st, oc, showWin){
     return sixes.map((s, i) => {
       const h = hitSet ? s.filter(x => hitSet.has(x)).length : null, K = s.length;
       const bad = st && (st[i][0] > 1 || st[i][1] > 1);
-      const style = oc && oc[i] != null ? ` style="border-left:5px solid ${OCOL[oc[i] % OCOL.length]};padding-left:6px;background:${OCOL[oc[i] % OCOL.length]}14"` : '';
+      const style = oc && oc[i] != null ? ` style="border-left:5px solid ${OCOL[oc[i] % OCOL.length]};padding-left:6px;background:${OCOL[oc[i] % OCOL.length]}14"`
+        : ` style="padding-left:6px;padding-right:6px;border-radius:6px;border-top:0;background:${i % 2 ? 'transparent' : 'rgba(66,165,245,.18)'}"`;
+      const w = showWin && h != null ? (payFor(K)[h] || 0) : null;
       return `<div class="sixrow"${style}>${oc && oc[i] != null ? octChip(oc[i]) : `<span class="muted" style="width:22px">${i + 1}</span>`}${ballsHtml(s, hitSet)}` +
         (h != null ? `<span class="badge${h >= 3 ? ' good' : ''}">${h}/${K}</span>` : '') +
+        (w != null ? `<span style="min-width:54px;text-align:right;font-size:13px;font-weight:600;color:${w > 0 ? '#1d6b4f' : 'var(--muted)'}">${eur(w)}</span>` : '') +
         (st ? `<span style="font-size:10px;line-height:1.2;text-align:right;color:${bad ? 'var(--danger)' : 'var(--muted)'}">${K}/${K}×${st[i][0]}<br>${K - 1}/${K}×${st[i][1]}</span>` : '') + '</div>';
     }).join('');
   }
@@ -1147,6 +1150,7 @@
     const won = rows.reduce((a, r) => a + r.win, 0), cost = rows.length * cost1;
     return { sx, rows, won, cost, state, max, done: rows.length >= max };
   }
+  const openDet = new Set();
   function renderTracks(){
     const el = $('#sxTracks');
     renderPerf();
@@ -1168,11 +1172,18 @@
           <div>${mixed ? '5 · 6 επιτυχίες' : K === 5 ? '5/5' : '5/6 · 6/6'}<b>${K === 5 && !mixed ? dist[2] : dist[2] + ' · ' + dist[3]}</b></div>
         </div>
         ${e.rows.length ? '<table class="t" style="margin-top:10px"><tr><th>Κλήρωση</th><th>Κοινά/' + t.order.length + '</th><th>Καλύτερη</th><th>Κέρδος</th></tr>' +
-          e.rows.map(r => `<tr${r.c >= t.common ? ' class="hot"' : ''}><td>${r.d.id}<div class="muted" style="font-size:11px">${fmtTime(r.d.time)}</div></td><td>${r.c}</td><td>${r.bestStr || r.best + '/' + K}</td><td>${eur(r.win)}</td></tr>`).join('') + '</table>' : ''}
+          e.rows.map(r => { const key = t.id + ':' + r.d.id, open = openDet.has(key);
+            return `<tr class="tap${r.c >= t.common ? ' hot' : ''}" data-det="${key}"><td>${r.d.id} <span class="muted">${open ? '▾' : '▸'}</span><div class="muted" style="font-size:11px">${fmtTime(r.d.time)}</div></td><td>${r.c}</td><td>${r.bestStr || r.best + '/' + K}</td><td>${eur(r.win)}</td></tr>` +
+              (open ? `<tr><td colspan="4" style="text-align:left;padding:4px 0 10px">${sixesHtml(e.sx, new Set(r.d.nums), null, t.colsOct, true)}</td></tr>` : ''); }).join('') + '</table>' +
+          '<div class="muted" style="font-size:11px;margin-top:4px">Πατήστε μια κλήρωση για να δείτε τι κέρδισε κάθε στήλη.</div>' : ''}
         <details><summary>Οι ${mixed ? 'στήλες' : kindName(K)}${last ? ' (επιτυχίες στην κλήρωση ' + last.d.id + ')' : ''}</summary>${sixesHtml(e.sx, last ? new Set(last.d.nums) : null, null, t.colsOct)}</details>
         <div class="row" style="margin-top:10px"><div style="flex:1"></div><button class="btn small danger" data-del="${t.id}">Διαγραφή</button></div>
       </div>`;
     }).join('');
+    el.querySelectorAll('[data-det]').forEach(tr => tr.addEventListener('click', () => {
+      const k = tr.dataset.det; if (openDet.has(k)) openDet.delete(k); else openDet.add(k);
+      const y = window.scrollY; renderTracks(); window.scrollTo(0, y);
+    }));
     el.querySelectorAll('[data-del]').forEach(b => {
       let armed = false;
       b.addEventListener('click', () => {
