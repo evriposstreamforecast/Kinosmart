@@ -107,7 +107,7 @@
 </head>
 <body>
 <header>
-  <h1>ΚΙΝΟ Έλεγχος <span style="font-size:11px;opacity:.7">v26</span></h1>
+  <h1>ΚΙΝΟ Έλεγχος <span style="font-size:11px;opacity:.7">v27</span></h1>
   <button id="btnSettings" aria-label="Ρυθμίσεις">⚙︎</button>
 </header>
 
@@ -631,7 +631,7 @@
 ;
   const F10 = [[1,2,3,4,5],[6,7,8,9,10],[11,12,13,14,15],[16,17,18,19,20],[1,2,6,11,16],[3,4,7,12,17],[5,8,9,13,18],[10,14,15,19,20],[1,8,9,12,19],[2,7,14,15,18]];
   const SYS = { A: SXR['6_3'], B: SXR['8_4'], C: SXR['7_4'], D: SXR['6_4'], E: F10, F: F10.slice(0, 6),
-    OX: [[1,2,3,4,5,6]], OE: [[1,2,3,4,5,6]], N5: [[1,2,3,4,5]], Y5: [[1,2,3,4,5]], C5: [[1,2,3,4,5]], C10: [[1,2,3,4,5]], O3: [[1,2,3,4,5,6],[1,2,3,4,7,8],[1,2,5,6,7,8]],
+    OX: [[1,2,3,4,5,6]], OE: [[1,2,3,4,5,6]], N5: [[1,2,3,4,5]], Y5: [[1,2,3,4,5]], H5: [[1,2,3,4,5]], C5: [[1,2,3,4,5]], C10: [[1,2,3,4,5]], O3: [[1,2,3,4,5,6],[1,2,3,4,7,8],[1,2,5,6,7,8]],
     O7: [[1,2,3,4,5,7],[1,2,3,5,6,8],[1,2,4,5,6,7],[1,2,4,5,7,8],[1,3,4,5,6,8],[1,3,5,6,7,8],[2,3,4,6,7,8]],
     O12: [[1,2,3,4,5,7],[1,2,3,4,6,7],[1,2,3,4,7,8],[1,2,3,5,6,8],[1,2,4,5,6,8],[1,2,5,6,7,8],[1,3,4,5,6,8],[1,3,5,6,7,8],[1,4,5,6,7,8],[2,3,4,5,6,7],[2,3,4,5,7,8],[2,3,4,6,7,8]],
     F3: [[1,5,6,7,8],[2,3,4,5,8],[2,3,4,6,7]],
@@ -639,12 +639,13 @@
     F11: [[1,2,4,5,6],[1,2,4,7,8],[1,2,5,6,8],[1,2,5,7,8],[1,3,4,5,8],[1,3,4,6,7],[1,3,6,7,8],[2,3,4,5,7],[2,3,4,6,8],[2,3,5,6,7],[4,5,6,7,8]],
     P5: [[1,2,3,6,8],[1,2,4,6,8],[1,3,4,5,7],[2,3,4,6,8],[2,5,6,7,8]],
     S7: [[1,2,3,4,5,7],[1,2,3,5,6,8],[1,2,4,5,6,7],[1,2,4,5,7,8],[1,3,4,5,6,8],[1,3,5,6,7,8],[2,3,4,6,7,8]] };
-  const SYSNAME = { A: 'Α', B: 'Β', C: 'Γ', D: 'Δ', E: '5×10', F: '5×6', N5: '10 χωρίς 5/5', Y5: '10 με 5/5', C5: '5 κρύες', C10: '10 κρύες', P5: 'Πεντάδες', S7: 'Εξάδες', OX: '5+ → 5/6', OE: '5+ → 4/6', O3: '3 εξάδες', O7: '7 εξάδες', O12: '12 εξάδες', F3: '3 πεντάδες', F4: '4 πεντάδες', TOP: '16 συχνότερα (8·8·6·6·5·5)', F11: '11 πεντάδες' };
+  const SYSNAME = { A: 'Α', B: 'Β', C: 'Γ', D: 'Δ', E: '5×10', F: '5×6', N5: '10 χωρίς 5/5', Y5: '10 με 5/5', H5: '10 κρύες με 2–3 της τελ. 4/5', C5: '5 κρύες', C10: '10 κρύες', P5: 'Πεντάδες', S7: 'Εξάδες', OX: '5+ → 5/6', OE: '5+ → 4/6', O3: '3 εξάδες', O7: '7 εξάδες', O12: '12 εξάδες', F3: '3 πεντάδες', F4: '4 πεντάδες', TOP: '16 συχνότερα (8·8·6·6·5·5)', F11: '11 πεντάδες' };
   const SYSDESC = { A: '14 εξάδες · αν βγουν 6 από τα 20 → σίγουρα ≥ 3/6', B: '30 εξάδες · αν βγουν 8 από τα 20 → σίγουρα ≥ 4/6',
     C: '49 εξάδες · αν βγουν 7 από τα 20 → σίγουρα ≥ 4/6', D: '90 εξάδες · αν βγουν 6 από τα 20 → σίγουρα ≥ 4/6',
     E: '10 πεντάδες · αν βγουν 6 από τα 20 → 3/5 στο 85% των περιπτώσεων',
     C5: '5 κρύες πεντάδες: το πολύ 2/5 σε κάθε κλήρωση από την επιλεγμένη μέχρι σήμερα· ανά δύο το πολύ 1 κοινό νούμερο',
     C10: '10 κρύες πεντάδες: το πολύ 2/5 σε κάθε κλήρωση από την επιλεγμένη μέχρι σήμερα· ανά δύο το πολύ 1 κοινό νούμερο',
+    H5: 'Βρίσκει την πιο πρόσφατη κλήρωση με 4 ή 5 κοινά με την επιλεγμένη και βγάζει τις 10 πιο κρύες πεντάδες που περιέχουν 2 ή 3 από αυτά τα κοινά νούμερα',
     N5: '10 πεντάδες της κλήρωσης χωρίς κανένα 5/5 στις τελευταίες 100 κληρώσεις (εκτός της ίδιας)· προτεραιότητα στα ζευγάρια των τελευταίων 5 κληρώσεων',
     Y5: '10 πεντάδες της κλήρωσης με τουλάχιστον ένα ακόμα 5/5 στις τελευταίες 100 κληρώσεις (εκτός της ίδιας)· προτεραιότητα στα ζευγάρια των τελευταίων 5 κληρώσεων',
     OX: 'Αν κάποια από τις οκτάδες φέρει 5+, σίγουρα 5/6 (μέγιστη απόδοση)',
@@ -657,8 +658,8 @@
     P5: '5 πεντάδες από τα 8 της στήλης · αν βγουν 5 από τα 8 → σίγουρα ≥ 4/5', S7: '7 εξάδες από τα 8 της στήλης · αν βγουν 4 από τα 8 → σίγουρα ≥ 4/6', F: '6 πεντάδες · αν βγουν 6 από τα 20 → 3/5 στο 65% των περιπτώσεων' };
   const SYSORDER = ['E', 'F', 'A', 'B', 'C', 'D', 'P5', 'S7'];
   const OTPL = ['O3', 'O7', 'O12', 'F3', 'F4', 'F11'];
-  const sysList = () => sxSet.mode === 5 ? OTPL : sxSet.mode === 6 ? ['P5', 'S7'] : sxSet.mode === 4 ? ['E', 'F', 'A', 'B', 'C', 'N5', 'Y5'] : sxSet.mode === 1 ? ['C5', 'C10', 'E', 'F', 'A', 'B', 'C', 'D'] : ['E', 'F', 'A', 'B', 'C', 'D'];
-  const isF4 = s => s === 'N5' || s === 'Y5';
+  const sysList = () => sxSet.mode === 5 ? OTPL : sxSet.mode === 6 ? ['P5', 'S7'] : sxSet.mode === 4 ? ['E', 'F', 'A', 'B', 'C', 'N5', 'Y5', 'H5'] : sxSet.mode === 1 ? ['C5', 'C10', 'E', 'F', 'A', 'B', 'C', 'D'] : ['E', 'F', 'A', 'B', 'C', 'D'];
+  const isF4 = s => s === 'N5' || s === 'Y5' || s === 'H5';
   const isC1 = s => s === 'C5' || s === 'C10';
   const kindName = k => k === 5 ? 'πεντάδες' : 'εξάδες';
   const LS_TRACK = 'kino.sx.tracks.v1', LS_PAY = 'kino.sx.pay.v1', LS_SXSET = 'kino.sx.set.v1';
@@ -1161,6 +1162,48 @@
     $('#sxCost').textContent = `${o.cols.length} πεντάδες · ${eur(o.cols.length * pay.price)} ανά κλήρωση · έως ${eur(o.cols.length * pay.price * sxSet.max)} για ${sxSet.max} κληρώσεις`;
     $('#sxList').innerHTML = o.cols.length ? sixesHtml(o.cols, null, null, null, false, o.n2.map(n => '2/5×' + n)) : '<div class="muted">Δεν βρέθηκαν πεντάδες.</div>';
   }
+  // ---- Mode 4: τελευταία κλήρωση με 4 ή 5 κοινά → κρύες πεντάδες με 2 ή 3 από αυτά ----
+  function hitFives4(src){
+    fives4(src, 'N5');
+    const nums = src.order, Hall = sortedHist(), iS = Hall.findIndex(d => d.id === src.id);
+    const afterD = Hall.slice(iS + 1);
+    let hd = null;
+    for (let j = afterD.length - 1; j >= 0; j--){ const c = common(nums, afterD[j].nums); if (c === 4 || c === 5){ hd = afterD[j]; break; } }
+    if (!hd) return { hd: null, cols: [] };
+    const hs = new Set(hd.nums), hpos = nums.map((x, i) => hs.has(x) ? i : -1).filter(i => i >= 0);
+    const after = afterD.filter(d => d.id !== hd.id).map(d => { const s = new Set(d.nums); return nums.map(x => s.has(x) ? 1 : 0); });   // χωρίς την κλήρωση των κοινών
+    const pool = [];
+    F5M.forEach((f, k) => {
+      const inH = f.filter(i => hpos.includes(i)).length; if (inH !== 2 && inH !== 3) return;
+      let mx = 0, n2 = 0, n1 = 0, sum = 0;
+      for (const r of after){ const h = r[f[0]] + r[f[1]] + r[f[2]] + r[f[3]] + r[f[4]]; if (h > mx) mx = h; if (h === 2) n2++; else if (h === 1) n1++; sum += h; }
+      pool.push({ k, inH, mx, n2, n1, sum });
+    });
+    pool.sort((a, b) => a.mx - b.mx || a.sum - b.sum || a.n2 - b.n2 || a.k - b.k);   // πιο κρύες πρώτα
+    // 5 πιο κρύες με 3 από τα κοινά + 5 πιο κρύες με 2 (αν δεν φτάνουν, συμπληρώνει η άλλη ομάδα)
+    const ch = [];
+    const take = (arr, n) => { for (const lim of [3, 4]){ for (const o of arr){ if (ch.length >= n) return; if (ch.includes(o)) continue;
+      if (ch.every(c => F5M[c.k].filter(x => F5M[o.k].includes(x)).length <= lim)) ch.push(o); } } };
+    take(pool.filter(o => o.inH === 3), 5); take(pool.filter(o => o.inH === 2), 10); take(pool, 10);
+    return { hd, hnums: hpos.map(i => nums[i]), cols: ch.map(o => F5M[o.k].map(i => nums[i])), meta: ch, nPool: pool.length, after: after.length,
+      ago: Hall.length - 1 - Hall.findIndex(d => d.id === hd.id) };
+  }
+  function renderGen4H(){
+    if (!sxSel.own){ sxSel.draw = { ...sxSel.draw, order: sxSel.draw.order.slice() }; sxSel.own = true; }
+    const o = hitFives4(sxSel.src); sxSel.cols = o.cols; sxSel.colsOct = null;
+    $('#sxGenTitle').textContent = `Κρύες πεντάδες της κλήρωσης ${sxSel.src.id} με 2–3 της τελευταίας 4/5`;
+    if (!o.hd){
+      $('#sxSrc').innerHTML = `Mode 4 · ${fmtTime(sxSel.src.time)}<br><span style="color:var(--danger)">Δεν βρέθηκε κλήρωση με 4 ή 5 κοινά μετά την επιλεγμένη.</span>`;
+      $('#sxList').innerHTML = ''; $('#sxCost').textContent = ''; return;
+    }
+    $('#sxSrc').innerHTML = `Mode 4 · ${fmtTime(sxSel.src.time)} · καθυστέρηση ${sxSel.delay} · ${o.after} κληρώσεις από τότε<br>` +
+      `Τελευταία κλήρωση με ${o.hnums.length} κοινά: <b>${o.hd.id}</b> (${fmtTime(o.hd.time)}, πριν ${o.ago} κληρώσεις) → νούμερα <b>${o.hnums.slice().sort((a, b) => a - b).join(' ')}</b><br>` +
+      `Πεντάδες της κλήρωσης με 2 ή 3 από αυτά: ${o.nPool.toLocaleString('el-GR')}. Επιλέχθηκαν οι 5 πιο κρύες με 3 κοινά και οι 5 πιο κρύες με 2 κοινά, από την επιλεγμένη κλήρωση και μετά, χωρίς να μετράει η κλήρωση των κοινών (μέγιστο, άθροισμα επιτυχιών), που μοιράζονται το πολύ 3 νούμερα μεταξύ τους.`;
+    $('#sxFiltInfo').textContent = 'Δεξιά: πόσα από τα κοινά νούμερα περιέχει · μέγιστο από τότε · πόσες φορές 2/5. Το φίλτρο ιστορικού δεν εφαρμόζεται εδώ.';
+    $('#sxCost').textContent = `${o.cols.length} πεντάδες · ${eur(o.cols.length * pay.price)} ανά κλήρωση · έως ${eur(o.cols.length * pay.price * sxSet.max)} για ${sxSet.max} κληρώσεις`;
+    const hset = new Set(o.hnums);
+    $('#sxList').innerHTML = o.cols.length ? sixesHtml(o.cols, hset, null, null, false, o.meta.map(m => `${m.inH} κοινά · μέγ. ${m.mx}/5 · 2/5×${m.n2}`)).replace(/<span class="badge[^"]*">\d\/5<\/span>/g, '') : '<div class="muted">Δεν βρέθηκαν πεντάδες.</div>';
+  }
   function renderGen4F(){
     if (!sxSel.own){ sxSel.draw = { ...sxSel.draw, order: sxSel.draw.order.slice() }; sxSel.own = true; }
     const o = fives4(sxSel.src, sxSet.sys); sxSel.cols = o.cols; sxSel.colsOct = null;
@@ -1176,6 +1219,7 @@
     if (!sxSel) return;
     $('#sxOctWrap').hidden = sxSel.mode !== 5;
     if (sxSel.mode === 5){ renderGen5(); return; }
+    if (sxSel.mode === 4 && sxSet.sys === 'H5'){ renderGen4H(); return; }
     if (sxSel.mode === 4 && isF4(sxSet.sys)){ renderGen4F(); return; }
     if (sxSel.mode === 1 && isC1(sxSet.sys)){ renderGen1C(); return; }
     sxSel.cols = null; sxSel.colsOct = null;
