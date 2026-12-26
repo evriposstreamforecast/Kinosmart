@@ -107,7 +107,7 @@
 </head>
 <body>
 <header>
-  <h1>ΚΙΝΟ Έλεγχος <span style="font-size:11px;opacity:.7">v32</span></h1>
+  <h1>ΚΙΝΟ Έλεγχος <span style="font-size:11px;opacity:.7">v33</span></h1>
   <button id="btnSettings" aria-label="Ρυθμίσεις">⚙︎</button>
 </header>
 
@@ -131,7 +131,8 @@
       <select id="range">
         <option value="last:1">Τελευταία κλήρωση</option>
         <option value="last:10">Τελευταίες 10</option>
-        <option value="last:50" selected>Τελευταίες 50</option>
+        <option value="last:50">Τελευταίες 50</option>
+        <option value="last:150" selected>Τελευταίες 150</option>
         <option value="today">Όλες της σημερινής ημέρας</option>
         <option value="date">Συγκεκριμένη ημερομηνία…</option>
       </select>
@@ -140,7 +141,7 @@
         <input type="date" id="date">
       </div>
       <label class="row" style="color:var(--ink);margin-top:12px">
-        <input type="checkbox" id="onlyWins" checked style="width:20px;height:20px"> Δείξε μόνο κληρώσεις με επιτυχίες
+        <input type="checkbox" id="onlyWins" checked style="width:20px;height:20px"> Μαζί και οι στήλες σε παρακολούθηση
       </label>
       <div style="margin-top:12px"><button class="btn" id="btnCheck" style="width:100%">Έλεγχος δελτίων</button></div>
     </div>
@@ -495,7 +496,7 @@
   $('#date').value = athensDate();
 
   $('#btnCheck').addEventListener('click', async () => {
-    if(!tickets.length){ status('Πρόσθεσε πρώτα ένα δελτίο.', 'err'); return; }
+    if(!tickets.length && !($('#onlyWins').checked && tracks.length)){ status('Πρόσθεσε πρώτα ένα δελτίο ή βάλε στήλες σε παρακολούθηση.', 'err'); return; }
     const btn = $('#btnCheck'); btn.disabled = true; btn.textContent = 'Φόρτωση κληρώσεων…';
     status(''); $('#results').innerHTML = '';
     try{
@@ -511,35 +512,33 @@
   });
 
   function renderResults(draws){
-    const onlyWins = $('#onlyWins').checked;
-    const first = draws[draws.length - 1], last = draws[0];
+    // draws: από την πιο πρόσφατη προς τα πίσω
+    const sets = draws.map(d => new Set(d.nums)), first = draws[draws.length - 1], last = draws[0];
+    const rowHtml = (nums, label, bg) => {
+      const K = nums.length, arr = sets.map(s => { let n = 0; for (const x of nums) if (s.has(x)) n++; return n; });
+      return `<div style="padding:6px;border-radius:8px;${bg ? 'background:rgba(66,165,245,.14);' : ''}margin-top:4px">
+        <div class="row" style="flex-wrap:wrap">${label ? `<span class="muted" style="font-size:12px;min-width:22px">${label}</span>` : ''}${ballsHtml(nums.slice().sort((a, b) => a - b))}</div>
+        <div style="font-size:12px;margin-top:3px">${distHtml(arr, K)}</div>
+        <div style="font-size:11px;${MONO}">${seqHtml(arr, K)}</div></div>`;
+    };
     let html = `<div class="muted" style="margin:0 4px 10px">Ελέγχθηκαν ${draws.length} κληρώσεις` +
-      (draws.length > 1 ? ` (αρ. ${first.id} – ${last.id})` : ` (αρ. ${last.id}, ${fmtTime(last.time)})`) + '</div>';
-
-    tickets.forEach(t => {
-      const rows = draws.map(d => {
-        const win = new Set(d.nums);
-        const hits = new Set(t.nums.filter(n => win.has(n)));
-        return { d, hits, bonusHit: d.bonus != null && t.nums.includes(d.bonus) };
+      (draws.length > 1 ? ` (αρ. ${first.id} – ${last.id})` : ` (αρ. ${last.id}, ${fmtTime(last.time)})`) +
+      `. Κάτω από κάθε στήλη: πόσα νούμερά της βγήκαν σε κάθε κλήρωση, από την πιο πρόσφατη προς τα πίσω. ${hitChip(3, 9, 'μικρή')} ${hitChip(4, 9, 'μεσαία')} ${hitChip(9, 9, 'μεγάλη')}</div>`;
+    if (tickets.length){
+      html += `<div class="card"><strong>Δελτία</strong>` + tickets.map((t, i) =>
+        `<div style="margin-top:8px"><b style="font-size:13px">${esc(t.name || 'Δελτίο')}</b>${rowHtml(t.nums, '', i % 2 === 0)}</div>`).join('') + `</div>`;
+    }
+    if ($('#onlyWins').checked && tracks.length){
+      tracks.forEach(t => {
+        const cols = t.cols || makeSixes(t.order, t.sys);
+        const title = (t.mode ? 'M' + t.mode + ' · ' : '') + 'Κλήρωση ' + t.src + ' · ' + (SYSNAME[t.sys] || t.sys) + ' (' + cols.length + ')';
+        html += `<div class="card"><details open><summary style="color:var(--ink);font-weight:700;font-size:15px">${esc(title)}</summary>` +
+          cols.map((c, i) => rowHtml(c, i + 1, i % 2 === 0)).join('') + `</details></div>`;
       });
-      const best = Math.max(...rows.map(x => x.hits.size));
-      const shown = onlyWins ? rows.filter(x => x.hits.size > 0) : rows;
-      html += `<div class="card">
-        <div class="row"><strong style="flex:1">${esc(t.name || 'Δελτίο')}</strong>
-          <span class="badge${best > 0 ? ' good' : ''}">Καλύτερο: ${best}/${t.nums.length}</span></div>
-        ${ballsHtml(sortNums(t.nums))}
-        ${shown.length ? '<div style="margin-top:10px">' + shown.slice(0, 100).map(x => `
-          <div class="drawline">
-            <div class="row"><span style="flex:1" class="muted">Κλήρωση ${x.d.id} · ${fmtTime(x.d.time)}</span>
-              <span class="badge${x.hits.size ? ' good' : ''}">${x.hits.size}/${t.nums.length}</span></div>
-            ${x.bonusHit ? '<div class="muted" style="color:var(--danger)">Πέτυχες και το ΚΙΝΟ Bonus (' + x.d.bonus + ')</div>' : ''}
-            ${ballsHtml(x.d.nums, x.hits, x.d.bonus)}
-          </div>`).join('') + '</div>'
-          : '<div class="muted" style="margin-top:8px">Καμία επιτυχία σε αυτές τις κληρώσεις.</div>'}
-      </div>`;
-    });
+    }
     $('#results').innerHTML = html;
   }
+
 
   // ---------- Πρόσφατες κληρώσεις ----------
   // ---------- Θερμότητα ----------
