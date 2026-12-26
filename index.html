@@ -107,7 +107,7 @@
 </head>
 <body>
 <header>
-  <h1>ΚΙΝΟ Έλεγχος <span style="font-size:11px;opacity:.7">v31</span></h1>
+  <h1>ΚΙΝΟ Έλεγχος <span style="font-size:11px;opacity:.7">v32</span></h1>
   <button id="btnSettings" aria-label="Ρυθμίσεις">⚙︎</button>
 </header>
 
@@ -1099,7 +1099,7 @@
       $('#sxMore').disabled = true; $('#sxMoreInfo').textContent = 'Αναζήτηση…';
       setTimeout(() => {
         const before = o.cols.length, cm = improveCover(o.colsM, o.T, o.ok, 300), c = cm.map(o.toNums);
-        if (c.length < before){ o.cols = c; o.colsM = cm; renderGen5(); $('#sxMoreInfo').textContent = `Βρέθηκαν ${c.length} (από ${before}).`; }
+        if (c.length < before){ o.cols = c; o.colsM = cm; renderGen5(); decorateSeqs(); $('#sxMoreInfo').textContent = `Βρέθηκαν ${c.length} (από ${before}).`; }
         else { $('#sxMore').disabled = false; $('#sxMoreInfo').textContent = `Δεν βρέθηκε λιγότερες από ${before}.`; }
       }, 50);
     });
@@ -1274,7 +1274,31 @@
     $('#sxCost').textContent = `${o.cols.length} πεντάδες · ${eur(o.cols.length * pay.price)} ανά κλήρωση · έως ${eur(o.cols.length * pay.price * sxSet.max)} για ${sxSet.max} κληρώσεις`;
     $('#sxList').innerHTML = o.cols.length ? sixesHtml(o.cols, null, o.st) : '<div class="muted">Δεν βρέθηκαν πεντάδες.</div>';
   }
-  function renderGen(){
+  // Κάτω από κάθε πρόταση: επιτυχίες ανά κλήρωση (α) από σήμερα μέχρι την ελεγχόμενη, (β) 100 κληρώσεις πριν από την ελεγχόμενη
+  function decorateSeqs(){
+    if (!sxSel) return;
+    const rows = [...document.querySelectorAll('#sxList .sixrow')]; if (!rows.length) return;
+    const cols = sxSel.cols || makeSixes(sxSel.draw.order, sxSet.sys); if (cols.length !== rows.length) return;
+    const H = sortedHist(), srcId = sxSel.src ? sxSel.src.id : sxSel.draw.id, iS = H.findIndex(x => x.id === srcId);
+    if (iS < 0) return;
+    const sets = H.map(d => new Set(d.nums));
+    const recent = []; for (let j = H.length - 1; j >= iS; j--) recent.push(j);
+    const before = []; for (let j = iS - 1; j >= Math.max(0, iS - 100); j--) before.push(j);
+    rows.forEach((row, i) => {
+      const c = cols[i], K = c.length, hit = j => { let n = 0; for (const x of c) if (sets[j].has(x)) n++; return n; };
+      const a = recent.map(hit), b = before.map(hit);
+      const div = document.createElement('div');
+      div.style.cssText = 'font-size:11px;padding:2px 6px 8px 28px;border-bottom:1px solid var(--line)';
+      div.innerHTML = `<div><span class="muted">μέχρι την ελεγχόμενη (${a.length}):</span> ${distHtml(a, K)}</div><div style="${MONO}">${seqHtml(a, K)}</div>` +
+        `<div style="margin-top:3px"><span class="muted">${b.length} πριν από την ελεγχόμενη:</span> ${distHtml(b, K)}</div><div style="${MONO}">${seqHtml(b, K)}</div>`;
+      row.after(div);
+    });
+    if (!$('#sxSeqNote')){ const n = document.createElement('div'); n.id = 'sxSeqNote'; n.className = 'muted'; n.style.cssText = 'font-size:11px;margin-top:6px';
+      n.innerHTML = `Κάτω από κάθε στήλη: πόσα νούμερά της βγήκαν σε κάθε κλήρωση, από την πιο πρόσφατη προς τα πίσω. 1η σειρά: μέχρι και την ελεγχόμενη κλήρωση. 2η σειρά: οι 100 (ή όσες υπάρχουν) πριν από αυτήν. ${hitChip(3, 9, 'μικρή')} ${hitChip(4, 9, 'μεσαία')} ${hitChip(9, 9, 'μεγάλη')}`;
+      $('#sxList').appendChild(n); }
+  }
+  function renderGen(){ renderGenInner(); decorateSeqs(); }
+  function renderGenInner(){
     if (!sxSel) return;
     $('#sxOctWrap').hidden = sxSel.mode !== 5;
     if (sxSel.mode === 5){ renderGen5(); return; }
@@ -1347,15 +1371,18 @@
   }
   const openDet = new Set();
   // Τα νούμερα της ελεγχόμενης κλήρωσης που βγήκαν εδώ, ως ομάδα (εξάδα, εφτάδα…), και οι επιτυχίες της ομάδας σε κάθε προηγούμενη κλήρωση
+  const seqHtml = (arr, K) => arr.map(v => v >= 3 ? hitChip(v, K, v) : `<span class="muted">${v}</span>`).join(' ');
+  const distHtml = (arr, K) => { const c = {}; arr.forEach(v => { if (v >= 3) c[v] = (c[v] || 0) + 1; }); return Object.keys(c).sort((a, b) => b - a).map(k => hitChip(+k, K, `${k}/${K}×${c[k]}`)).join(' ') || '<span class="muted">κανένα 3+</span>'; };
+  const MONO = 'font-family:ui-monospace,Menlo,monospace;line-height:1.6;word-break:break-word';
   const groupName = k => ({ 1: 'μονάδα', 2: 'δυάδα', 3: 'τριάδα', 4: 'τετράδα', 5: 'πεντάδα', 6: 'εξάδα', 7: 'εφτάδα', 8: 'οκτάδα', 9: 'εννιάδα', 10: 'δεκάδα' })[k] || k + 'άδα';
   function hitHist(t, d){
     const H = sortedHist(), idx = H.findIndex(x => x.id === d.id);
     const hs = new Set(d.nums), g = t.order.filter(x => hs.has(x)).sort((a, b) => a - b), K = g.length;
     if (!K) return '<div class="muted" style="font-size:12px;margin-bottom:6px">Κανένα νούμερο της ελεγχόμενης κλήρωσης σε αυτή την κλήρωση.</div>';
-    const back = idx > 0 ? H.slice(Math.max(0, idx - 100), idx).reverse() : [];      // από την αμέσως προηγούμενη προς τα πίσω
     const hitsOf = x => x.nums.filter(n => g.includes(n)).length;
-    const sinceArr = back.filter(x => x.id >= t.src).map(hitsOf);                        // μέχρι και την ελεγχόμενη
-    const allArr = back.map(hitsOf);
+    const iS = H.findIndex(x => x.id === t.src);
+    const sinceArr = H.slice(iS >= 0 ? iS : 0, idx).reverse().map(hitsOf);                 // από την αμέσως προηγούμενη μέχρι και την ελεγχόμενη
+    const allArr = iS > 0 ? H.slice(Math.max(0, iS - 100), iS).reverse().map(hitsOf) : []; // 100 πριν από την ελεγχόμενη
     const seq = arr => arr.map(v => v >= 3 ? hitChip(v, K, v) : `<span class="muted">${v}</span>`).join(' ');
     const dist = arr => { const c = {}; arr.forEach(v => { if (v >= 3) c[v] = (c[v] || 0) + 1; }); return Object.keys(c).sort((a, b) => b - a).map(k => hitChip(+k, K, `${k}/${K}×${c[k]}`)).join(' ') || 'κανένα 3+'; };
     return `<div style="margin-bottom:8px;padding:6px 8px;border:1px solid var(--line);border-radius:10px;font-size:12px">
@@ -1363,7 +1390,7 @@
       <div style="margin:3px 0 6px">${ballsHtml(g, new Set(g))}</div>
       <div><b>Μέχρι την ελεγχόμενη</b> (${sinceArr.length} κληρώσεις, από την αμέσως προηγούμενη προς τα πίσω): ${dist(sinceArr)}</div>
       <div style="font-family:ui-monospace,Menlo,monospace;line-height:1.6;word-break:break-word;margin-bottom:6px">${seq(sinceArr)}</div>
-      <div><b>100 κληρώσεις πίσω</b> (${allArr.length}, μαζί με την ελεγχόμενη): ${dist(allArr)}</div>
+      <div><b>100 κληρώσεις πριν από την ελεγχόμενη</b> (${allArr.length}, από την αμέσως προηγούμενή της προς τα πίσω): ${dist(allArr)}</div>
       <div style="font-family:ui-monospace,Menlo,monospace;line-height:1.6;word-break:break-word">${seq(allArr)}</div>
       <div class="muted" style="font-size:11px;margin-top:3px">Κάθε αριθμός = πόσα από τα ${K} νούμερα βγήκαν σε εκείνη την κλήρωση. Χρώματα: ${hitChip(3, 9, 'μικρή')} ${hitChip(4, 9, 'μεσαία')} ${hitChip(9, 9, 'μεγάλη')}. Η ελεγχόμενη κλήρωση είναι η τελευταία της 1ης σειράς (${K}/${K}).${allArr.length < 100 ? ' <span style="color:var(--danger)">Δεν υπάρχουν φορτωμένες 100 κληρώσεις πίσω.</span>' : ''}</div>
     </div>`;
