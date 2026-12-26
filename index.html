@@ -107,7 +107,7 @@
 </head>
 <body>
 <header>
-  <h1>ΚΙΝΟ Έλεγχος <span style="font-size:11px;opacity:.7">v28</span></h1>
+  <h1>ΚΙΝΟ Έλεγχος <span style="font-size:11px;opacity:.7">v29</span></h1>
   <button id="btnSettings" aria-label="Ρυθμίσεις">⚙︎</button>
 </header>
 
@@ -1342,6 +1342,26 @@
     return { sx, rows, won, cost, state, max, done: rows.length >= max };
   }
   const openDet = new Set();
+  // Νούμερα της ελεγχόμενης κλήρωσης που βγήκαν σε αυτή την κλήρωση, με τις εμφανίσεις τους
+  function hitHist(t, d){
+    const H = sortedHist(), idx = H.findIndex(x => x.id === d.id);
+    const hs = new Set(d.nums), hits = t.order.filter(x => hs.has(x)).sort((a, b) => a - b);
+    if (!hits.length) return '<div class="muted" style="font-size:12px;margin-bottom:6px">Κανένα νούμερο της ελεγχόμενης κλήρωσης σε αυτή την κλήρωση.</div>';
+    const back = idx > 0 ? H.slice(Math.max(0, idx - 100), idx) : [];
+    const c100 = hits.map(x => back.filter(b => b.nums.includes(x)).length);
+    const cSrc = hits.map(x => back.filter(b => b.id > t.src && b.nums.includes(x)).length);
+    const nSrc = back.filter(b => b.id > t.src).length;
+    const cell = 'style="padding:3px 6px;text-align:center;border-bottom:1px solid var(--line)"';
+    return `<div style="margin-bottom:8px;padding:6px;border:1px solid var(--line);border-radius:10px">
+      <div style="font-size:12px;margin-bottom:4px"><b>${hits.length} νούμερα</b> της ελεγχόμενης κλήρωσης ${t.src} βγήκαν εδώ:</div>
+      <div style="overflow-x:auto"><table style="border-collapse:collapse;font-size:13px">
+        <tr><td ${cell} class="muted">νούμερο</td>${hits.map(x => `<td ${cell}><span class="ball hit" style="width:28px;height:28px;font-size:12px">${x}</span></td>`).join('')}</tr>
+        <tr><td ${cell} class="muted">${back.length} πριν</td>${c100.map(v => `<td ${cell}><b>${v}</b></td>`).join('')}</tr>
+        <tr><td ${cell} class="muted">από ελεγχ.</td>${cSrc.map(v => `<td ${cell}>${v}</td>`).join('')}</tr>
+      </table></div>
+      <div class="muted" style="font-size:11px;margin-top:3px">«${back.length} πριν»: εμφανίσεις στις ${back.length} κληρώσεις πριν από αυτήν, μαζί με την ελεγχόμενη (στην τύχη ≈ ${(back.length / 4).toFixed(0)}). «από ελεγχ.»: εμφανίσεις στις ${nSrc} κληρώσεις από την ελεγχόμενη μέχρι πριν από αυτήν.${back.length < 100 ? ' <span style="color:var(--danger)">Δεν υπάρχουν φορτωμένες 100 κληρώσεις πίσω.</span>' : ''}</div>
+    </div>`;
+  }
   function renderTracks(){
     const el = $('#sxTracks');
     renderPerf();
@@ -1365,7 +1385,7 @@
         ${e.rows.length ? '<table class="t" style="margin-top:10px"><tr><th>Κλήρωση</th><th>Κοινά/' + t.order.length + '</th><th>Καλύτερη</th><th>Κέρδος</th></tr>' +
           e.rows.map(r => { const key = t.id + ':' + r.d.id, open = openDet.has(key);
             return `<tr class="tap${r.c >= t.common ? ' hot' : ''}" data-det="${key}"><td>${r.d.id} <span class="muted">${open ? '▾' : '▸'}</span><div class="muted" style="font-size:11px">${fmtTime(r.d.time)}</div></td><td>${r.c}</td><td>${r.bestStr || r.best + '/' + K}</td><td>${eur(r.win)}</td></tr>` +
-              (open ? `<tr><td colspan="4" style="text-align:left;padding:4px 0 10px">${sixesHtml(e.sx, new Set(r.d.nums), null, t.colsOct, true)}</td></tr>` : ''); }).join('') + '</table>' +
+              (open ? `<tr><td colspan="4" style="text-align:left;padding:4px 0 10px">${hitHist(t, r.d)}${sixesHtml(e.sx, new Set(r.d.nums), null, t.colsOct, true)}</td></tr>` : ''); }).join('') + '</table>' +
           '<div class="muted" style="font-size:11px;margin-top:4px">Πατήστε μια κλήρωση για να δείτε τι κέρδισε κάθε στήλη.</div>' : ''}
         <details><summary>Οι ${mixed ? 'στήλες' : kindName(K)}${last ? ' (επιτυχίες στην κλήρωση ' + last.d.id + ')' : ''}</summary>${sixesHtml(e.sx, last ? new Set(last.d.nums) : null, null, t.colsOct)}</details>
         <div class="row" style="margin-top:10px"><div style="flex:1"></div><button class="btn small danger" data-del="${t.id}">Διαγραφή</button></div>
