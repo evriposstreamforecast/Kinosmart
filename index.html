@@ -107,7 +107,7 @@
 </head>
 <body>
 <header>
-  <h1>ΚΙΝΟ Έλεγχος <span style="font-size:11px;opacity:.7">v29</span></h1>
+  <h1>ΚΙΝΟ Έλεγχος <span style="font-size:11px;opacity:.7">v30</span></h1>
   <button id="btnSettings" aria-label="Ρυθμίσεις">⚙︎</button>
 </header>
 
@@ -1342,24 +1342,26 @@
     return { sx, rows, won, cost, state, max, done: rows.length >= max };
   }
   const openDet = new Set();
-  // Νούμερα της ελεγχόμενης κλήρωσης που βγήκαν σε αυτή την κλήρωση, με τις εμφανίσεις τους
+  // Τα νούμερα της ελεγχόμενης κλήρωσης που βγήκαν εδώ, ως ομάδα (εξάδα, εφτάδα…), και οι επιτυχίες της ομάδας σε κάθε προηγούμενη κλήρωση
+  const groupName = k => ({ 1: 'μονάδα', 2: 'δυάδα', 3: 'τριάδα', 4: 'τετράδα', 5: 'πεντάδα', 6: 'εξάδα', 7: 'εφτάδα', 8: 'οκτάδα', 9: 'εννιάδα', 10: 'δεκάδα' })[k] || k + 'άδα';
   function hitHist(t, d){
     const H = sortedHist(), idx = H.findIndex(x => x.id === d.id);
-    const hs = new Set(d.nums), hits = t.order.filter(x => hs.has(x)).sort((a, b) => a - b);
-    if (!hits.length) return '<div class="muted" style="font-size:12px;margin-bottom:6px">Κανένα νούμερο της ελεγχόμενης κλήρωσης σε αυτή την κλήρωση.</div>';
-    const back = idx > 0 ? H.slice(Math.max(0, idx - 100), idx) : [];
-    const c100 = hits.map(x => back.filter(b => b.nums.includes(x)).length);
-    const cSrc = hits.map(x => back.filter(b => b.id > t.src && b.nums.includes(x)).length);
-    const nSrc = back.filter(b => b.id > t.src).length;
-    const cell = 'style="padding:3px 6px;text-align:center;border-bottom:1px solid var(--line)"';
-    return `<div style="margin-bottom:8px;padding:6px;border:1px solid var(--line);border-radius:10px">
-      <div style="font-size:12px;margin-bottom:4px"><b>${hits.length} νούμερα</b> της ελεγχόμενης κλήρωσης ${t.src} βγήκαν εδώ:</div>
-      <div style="overflow-x:auto"><table style="border-collapse:collapse;font-size:13px">
-        <tr><td ${cell} class="muted">νούμερο</td>${hits.map(x => `<td ${cell}><span class="ball hit" style="width:28px;height:28px;font-size:12px">${x}</span></td>`).join('')}</tr>
-        <tr><td ${cell} class="muted">${back.length} πριν</td>${c100.map(v => `<td ${cell}><b>${v}</b></td>`).join('')}</tr>
-        <tr><td ${cell} class="muted">από ελεγχ.</td>${cSrc.map(v => `<td ${cell}>${v}</td>`).join('')}</tr>
-      </table></div>
-      <div class="muted" style="font-size:11px;margin-top:3px">«${back.length} πριν»: εμφανίσεις στις ${back.length} κληρώσεις πριν από αυτήν, μαζί με την ελεγχόμενη (στην τύχη ≈ ${(back.length / 4).toFixed(0)}). «από ελεγχ.»: εμφανίσεις στις ${nSrc} κληρώσεις από την ελεγχόμενη μέχρι πριν από αυτήν.${back.length < 100 ? ' <span style="color:var(--danger)">Δεν υπάρχουν φορτωμένες 100 κληρώσεις πίσω.</span>' : ''}</div>
+    const hs = new Set(d.nums), g = t.order.filter(x => hs.has(x)).sort((a, b) => a - b), K = g.length;
+    if (!K) return '<div class="muted" style="font-size:12px;margin-bottom:6px">Κανένα νούμερο της ελεγχόμενης κλήρωσης σε αυτή την κλήρωση.</div>';
+    const back = idx > 0 ? H.slice(Math.max(0, idx - 100), idx).reverse() : [];      // από την αμέσως προηγούμενη προς τα πίσω
+    const hitsOf = x => x.nums.filter(n => g.includes(n)).length;
+    const sinceArr = back.filter(x => x.id >= t.src).map(hitsOf);                        // μέχρι και την ελεγχόμενη
+    const allArr = back.map(hitsOf);
+    const seq = arr => arr.map(v => v >= Math.max(3, K - 2) ? `<b style="color:#1d6b4f">${v}</b>` : v >= 3 ? `<b>${v}</b>` : `<span class="muted">${v}</span>`).join(' ');
+    const dist = arr => { const c = {}; arr.forEach(v => { if (v >= 3) c[v] = (c[v] || 0) + 1; }); return Object.keys(c).sort((a, b) => b - a).map(k => `${k}/${K}×${c[k]}`).join(' · ') || 'κανένα 3+'; };
+    return `<div style="margin-bottom:8px;padding:6px 8px;border:1px solid var(--line);border-radius:10px;font-size:12px">
+      <div><b>${groupName(K)}</b> (${K} νούμερα της κλήρωσης ${t.src} που βγήκαν εδώ):</div>
+      <div style="margin:3px 0 6px">${ballsHtml(g, new Set(g))}</div>
+      <div><b>Μέχρι την ελεγχόμενη</b> (${sinceArr.length} κληρώσεις, από την αμέσως προηγούμενη προς τα πίσω): ${dist(sinceArr)}</div>
+      <div style="font-family:ui-monospace,Menlo,monospace;line-height:1.6;word-break:break-word;margin-bottom:6px">${seq(sinceArr)}</div>
+      <div><b>100 κληρώσεις πίσω</b> (${allArr.length}, μαζί με την ελεγχόμενη): ${dist(allArr)}</div>
+      <div style="font-family:ui-monospace,Menlo,monospace;line-height:1.6;word-break:break-word">${seq(allArr)}</div>
+      <div class="muted" style="font-size:11px;margin-top:3px">Κάθε αριθμός = πόσα από τα ${K} νούμερα βγήκαν σε εκείνη την κλήρωση. Η ελεγχόμενη κλήρωση είναι η τελευταία της 1ης σειράς (${K}/${K}).${allArr.length < 100 ? ' <span style="color:var(--danger)">Δεν υπάρχουν φορτωμένες 100 κληρώσεις πίσω.</span>' : ''}</div>
     </div>`;
   }
   function renderTracks(){
