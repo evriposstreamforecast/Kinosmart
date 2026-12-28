@@ -107,7 +107,7 @@
 </head>
 <body>
 <header>
-  <h1>ΚΙΝΟ Έλεγχος <span style="font-size:11px;opacity:.7">v39</span></h1>
+  <h1>ΚΙΝΟ Έλεγχος <span style="font-size:11px;opacity:.7">v40</span></h1>
   <button id="btnSettings" aria-label="Ρυθμίσεις">⚙︎</button>
 </header>
 
@@ -648,7 +648,7 @@
     OP: 'Εξάδες από τη δεξαμενή των 1.073 (σίγουρο 5/6 αν βγουν 6 από τα 20) που έχουν τουλάχιστον 5 νούμερα μέσα σε κάποια από τις κρύες οκτάδες· πρώτα όσες είναι ολόκληρες μέσα σε οκτάδα, μετά οι πιο κρύες από την ελεγχόμενη',
     S5: 'Εξάδες από τη δεξαμενή των 1.073 με νούμερα από την προτελευταία κλήρωση με 4 ή 5 κοινά: ≤2/6 σε όσο περισσότερες πρόσφατες κληρώσεις γίνεται, ποτέ πάνω από 4/6 στις τελευταίες 100, όσο γίνεται διαφορετικές μεταξύ τους',
     H5: 'Βρίσκει την πιο πρόσφατη κλήρωση με 4 ή 5 κοινά με την επιλεγμένη και βγάζει τις 10 πιο κρύες πεντάδες που περιέχουν 2 ή 3 από αυτά τα κοινά νούμερα',
-    K6: 'Εξάδες της δεξαμενής των 1.073 χωρίς κανένα 3+/6 από την επιλεγμένη κλήρωση και μετά, και χωρίς 4+/6 στις 100 κληρώσεις πριν από αυτήν',
+    K6: 'Εξάδες της δεξαμενής των 1.073 χωρίς 3+/6 από την επιλεγμένη κλήρωση και μετά (πάνω από 15 κληρώσεις: έως ένα 3+, πάνω από 30: έως δύο κ.ο.κ.), και χωρίς 4+/6 στις 100 κληρώσεις πριν από αυτήν',
     K5: 'Πεντάδες της δεξαμενής των 220 χωρίς κανένα 2+/5 από την επιλεγμένη κλήρωση και μετά, και χωρίς 4+/5 στις 100 κληρώσεις πριν από αυτήν',
     Q6: '5 εξάδες από τη δεξαμενή των 1.073 που ανά δύο μοιράζονται το πολύ 1 νούμερο (το μέγιστο που χωράει)',
     Q5: '12 πεντάδες από τη δεξαμενή των 220 που ανά δύο μοιράζονται το πολύ 1 νούμερο (το μέγιστο που βρέθηκε)',
@@ -1207,37 +1207,37 @@
     $('#sxList').innerHTML = o.cols.length ? sixesHtml(o.cols, null, null, null, false, o.n2.map(n => '2/5×' + n)) : '<div class="muted">Δεν βρέθηκαν πεντάδες.</div>';
   }
   // ---- Mode 1: κρύες της δεξαμενής (χωρίς kA+ μετά, χωρίς kB+ στις 100 πριν) ----
-  function coolPool(src, P, kA, kB){
+  function coolPool(src, P, kA, kB, step){
     const nums = src.order, Hall = sortedHist(), iS = Hall.findIndex(d => d.id === src.id);
     const mask = d => { const s = new Set(d.nums); let m = 0; nums.forEach((x, i) => { if (s.has(x)) m |= 1 << i; }); return m; };
-    const after = Hall.slice(iS + 1).map(mask), before = Hall.slice(Math.max(0, iS - 100), iS).map(mask);
+    const after = Hall.slice(iS + 1).map(mask), allow = step ? Math.max(0, Math.floor((after.length - 1) / step)) : 0, before = Hall.slice(Math.max(0, iS - 100), iS).map(mask);
     const pc = x => { let c = 0; while (x){ x &= x - 1; c++; } return c; };
     const res = [];
     for (const p of P){
       const pm = p.reduce((m, k) => m | (1 << (k - 1)), 0);
-      let mA = 0, sA = 0, ok = true;
-      for (const m of after){ const h = pc(m & pm); if (h >= kA){ ok = false; break; } if (h > mA) mA = h; sA += h; }
+      let mA = 0, sA = 0, nA = 0, ok = true;
+      for (const m of after){ const h = pc(m & pm); if (h >= kA && ++nA > allow){ ok = false; break; } if (h > mA) mA = h; sA += h; }
       if (!ok) continue;
       let mB = 0; for (const m of before){ const h = pc(m & pm); if (h >= kB){ ok = false; break; } if (h > mB) mB = h; }
       if (!ok) continue;
-      res.push({ p, mA, sA, mB });
+      res.push({ p, mA, sA, mB, nA });
     }
-    res.sort((a, b) => a.mA - b.mA || a.sA - b.sA || a.mB - b.mB);
-    return { cols: res.map(o => o.p.map(k => nums[k - 1])), meta: res, after: after.length, before: before.length };
+    res.sort((a, b) => a.nA - b.nA || a.mA - b.mA || a.sA - b.sA || a.mB - b.mB);
+    return { cols: res.map(o => o.p.map(k => nums[k - 1])), meta: res, after: after.length, before: before.length, allow };
   }
   function renderGen1K(){
     if (!sxSel.own){ sxSel.draw = { ...sxSel.draw, order: sxSel.draw.order.slice() }; sxSel.own = true; }
     const six = sxSet.sys === 'K6', K = six ? 6 : 5, kA = six ? 3 : 2, kB = 4;
-    const o = coolPool(sxSel.src, six ? POOL6 : POOL5, kA, kB); sxSel.cols = o.cols; sxSel.colsOct = null;
+    const o = coolPool(sxSel.src, six ? POOL6 : POOL5, kA, kB, six ? 15 : 0); sxSel.cols = o.cols; sxSel.colsOct = null;
     const kn = six ? 'εξάδες' : 'πεντάδες', tot = six ? '1.073' : '220';
     $('#sxGenTitle').textContent = `Κρύες ${kn} της δεξαμενής των ${tot} · κλήρωση ${sxSel.src.id}`;
     $('#sxSrc').innerHTML = `Mode 1 · ${fmtTime(sxSel.src.time)} · καθυστέρηση ${sxSel.delay} · ${o.after} κληρώσεις από τότε<br>` +
-      `Κράτησα τις ${kn} της δεξαμενής χωρίς κανένα ${kA}+/${K} από την επιλεγμένη κλήρωση και μετά και χωρίς ${kB}+/${K} στις ${o.before} κληρώσεις πριν: <b>${o.cols.length.toLocaleString('el-GR')}</b> από ${tot}.` +
+      `Κράτησα τις ${kn} της δεξαμενής με ${o.allow ? '<b>το πολύ ' + o.allow + '</b>' : 'κανένα'} ${kA}+/${K} από την επιλεγμένη κλήρωση και μετά${six ? ' (ανά 15 κληρώσεις από τότε επιτρέπεται ένα ακόμα 3+)' : ''} και χωρίς ${kB}+/${K} στις ${o.before} κληρώσεις πριν: <b>${o.cols.length.toLocaleString('el-GR')}</b> από ${tot}.` +
       (o.before < 100 ? ` <span style="color:var(--danger)">Υπάρχουν μόνο ${o.before} αποθηκευμένες κληρώσεις πριν (χρειάζονται 100).</span>` : '');
     $('#sxFiltInfo').textContent = `Δεξιά: μέγιστο από τότε · πόσα νούμερα συνολικά από τότε · μέγιστο στις 100 πριν. Πρώτα οι πιο κρύες. Το φίλτρο ιστορικού δεν εφαρμόζεται εδώ.`;
     $('#sxCost').textContent = `${o.cols.length} ${kn} · ${eur(o.cols.length * pay.price)} ανά κλήρωση · έως ${eur(o.cols.length * pay.price * sxSet.max)} για ${sxSet.max} κληρώσεις`;
     const re = new RegExp('<span class="badge[^"]*">\\d\\/' + K + '<\\/span>', 'g');
-    $('#sxList').innerHTML = o.cols.length ? sixesHtml(o.cols, null, null, null, false, o.meta.map(m => `μετά: μέγ. ${m.mA}/${K} · Σ ${m.sA} · πριν: μέγ. ${m.mB}/${K}`)).replace(re, '') : `<div class="muted">Καμία ${six ? 'εξάδα' : 'πεντάδα'} δεν περνάει τα κριτήρια.</div>`;
+    $('#sxList').innerHTML = o.cols.length ? sixesHtml(o.cols, null, null, null, false, o.meta.map(m => (o.allow ? `${kA}+×${m.nA} · ` : '') + `μετά: μέγ. ${m.mA}/${K} · Σ ${m.sA} · πριν: μέγ. ${m.mB}/${K}`)).replace(re, '') : `<div class="muted">Καμία ${six ? 'εξάδα' : 'πεντάδα'} δεν περνάει τα κριτήρια.</div>`;
   }
   // ---- Mode 4: τελευταία κλήρωση με 4 ή 5 κοινά → κρύες πεντάδες με 2 ή 3 από αυτά ----
   // ---- Mode 4: 5 εξάδες με max 2/6, με νούμερα της προτελευταίας κλήρωσης με 4 ή 5 κοινά ----
