@@ -107,7 +107,7 @@
 </head>
 <body>
 <header>
-  <h1>ΚΙΝΟ Έλεγχος <span style="font-size:11px;opacity:.7">v43</span></h1>
+  <h1>ΚΙΝΟ Έλεγχος <span style="font-size:11px;opacity:.7">v44</span></h1>
   <button id="btnSettings" aria-label="Ρυθμίσεις">⚙︎</button>
 </header>
 
@@ -631,7 +631,7 @@
 ;
   const F10 = [[1,2,3,4,5],[6,7,8,9,10],[11,12,13,14,15],[16,17,18,19,20],[1,2,6,11,16],[3,4,7,12,17],[5,8,9,13,18],[10,14,15,19,20],[1,8,9,12,19],[2,7,14,15,18]];
   const SYS = { A: SXR['6_3'], B: SXR['8_4'], C: SXR['7_4'], D: SXR['6_4'], E: F10, F: F10.slice(0, 6),
-    OX: [[1,2,3,4,5,6]], OE: [[1,2,3,4,5,6]], K6: [[1,2,3,4,5,6]], K5: [[1,2,3,4,5]], N5: [[1,2,3,4,5]], N5P: [[1,2,3,4,5]], H5P: [[1,2,3,4,5]], Y5: [[1,2,3,4,5]], H5: [[1,2,3,4,5]], S5: [[1,2,3,4,5,6]], OP: [[1,2,3,4,5,6]], C5: [[1,2,3,4,5]], C10: [[1,2,3,4,5]], O3: [[1,2,3,4,5,6],[1,2,3,4,7,8],[1,2,5,6,7,8]],
+    OX: [[1,2,3,4,5,6]], OE: [[1,2,3,4,5,6]], K6: [[1,2,3,4,5,6]], K9: [[1,2,3,4,5,6]], K5: [[1,2,3,4,5]], N5: [[1,2,3,4,5]], N5P: [[1,2,3,4,5]], H5P: [[1,2,3,4,5]], Y5: [[1,2,3,4,5]], H5: [[1,2,3,4,5]], S5: [[1,2,3,4,5,6]], OP: [[1,2,3,4,5,6]], C5: [[1,2,3,4,5]], C10: [[1,2,3,4,5]], O3: [[1,2,3,4,5,6],[1,2,3,4,7,8],[1,2,5,6,7,8]],
     O7: [[1,2,3,4,5,7],[1,2,3,5,6,8],[1,2,4,5,6,7],[1,2,4,5,7,8],[1,3,4,5,6,8],[1,3,5,6,7,8],[2,3,4,6,7,8]],
     O12: [[1,2,3,4,5,7],[1,2,3,4,6,7],[1,2,3,4,7,8],[1,2,3,5,6,8],[1,2,4,5,6,8],[1,2,5,6,7,8],[1,3,4,5,6,8],[1,3,5,6,7,8],[1,4,5,6,7,8],[2,3,4,5,6,7],[2,3,4,5,7,8],[2,3,4,6,7,8]],
     F3: [[1,5,6,7,8],[2,3,4,5,8],[2,3,4,6,7]],
@@ -639,7 +639,7 @@
     F11: [[1,2,4,5,6],[1,2,4,7,8],[1,2,5,6,8],[1,2,5,7,8],[1,3,4,5,8],[1,3,4,6,7],[1,3,6,7,8],[2,3,4,5,7],[2,3,4,6,8],[2,3,5,6,7],[4,5,6,7,8]],
     P5: [[1,2,3,6,8],[1,2,4,6,8],[1,3,4,5,7],[2,3,4,6,8],[2,5,6,7,8]],
     S7: [[1,2,3,4,5,7],[1,2,3,5,6,8],[1,2,4,5,6,7],[1,2,4,5,7,8],[1,3,4,5,6,8],[1,3,5,6,7,8],[2,3,4,6,7,8]] };
-  const SYSNAME = { A: 'Α', B: 'Β', C: 'Γ', D: 'Δ · 90 (σίγουρο 4/6)', E: '5×10', F: '5×6', N5: '10 χωρίς 5/5', N5P: '10 χωρίς 5/5 · δεξαμενή 220', H5P: '10 κρύες με 2–3 της τελ. 4/5 · δεξαμενή 220', Y5: '10 με 5/5', W1073: '1.073 (σίγουρο 5/6)', W220: '220 πεντάδες (σίγουρο 4/5)', Q6: 'Εξάδες ≤1 κοινό', K6: 'Κρύες από τις 1.073', K5: 'Κρύες από τις 220', Q5: 'Πεντάδες ≤1 κοινό', H5: '10 κρύες με 2–3 της τελ. 4/5', S5: 'Δεξαμενή: max 2/6 (προτελ. 4/5)', OP: 'Δεξαμενή στις οκτάδες', C5: '5 κρύες', C10: '10 κρύες', P5: 'Πεντάδες', S7: 'Εξάδες', OX: '5+ → 5/6', OE: '5+ → 4/6', O3: '3 εξάδες', O7: '7 εξάδες', O12: '12 εξάδες', F3: '3 πεντάδες', F4: '4 πεντάδες', TOP: '16 συχνότερα (8·8·6·6·5·5)', F11: '11 πεντάδες' };
+  const SYSNAME = { A: 'Α', B: 'Β', C: 'Γ', D: 'Δ · 90 (σίγουρο 4/6)', E: '5×10', F: '5×6', N5: '10 χωρίς 5/5', N5P: '10 χωρίς 5/5 · δεξαμενή 220', H5P: '10 κρύες με 2–3 της τελ. 4/5 · δεξαμενή 220', Y5: '10 με 5/5', W1073: '1.073 (σίγουρο 5/6)', W220: '220 πεντάδες (σίγουρο 4/5)', Q6: 'Εξάδες ≤1 κοινό', K6: 'Κρύες από τις 1.073', K9: 'Κρύες από τις 90', K5: 'Κρύες από τις 220', Q5: 'Πεντάδες ≤1 κοινό', H5: '10 κρύες με 2–3 της τελ. 4/5', S5: 'Δεξαμενή: max 2/6 (προτελ. 4/5)', OP: 'Δεξαμενή στις οκτάδες', C5: '5 κρύες', C10: '10 κρύες', P5: 'Πεντάδες', S7: 'Εξάδες', OX: '5+ → 5/6', OE: '5+ → 4/6', O3: '3 εξάδες', O7: '7 εξάδες', O12: '12 εξάδες', F3: '3 πεντάδες', F4: '4 πεντάδες', TOP: '16 συχνότερα (8·8·6·6·5·5)', F11: '11 πεντάδες' };
   const SYSDESC = { A: '14 εξάδες · αν βγουν 6 από τα 20 → σίγουρα ≥ 3/6', B: '30 εξάδες · αν βγουν 8 από τα 20 → σίγουρα ≥ 4/6',
     C: '49 εξάδες · αν βγουν 7 από τα 20 → σίγουρα ≥ 4/6', D: '90 εξάδες · αν βγουν 6 από τα 20 → σίγουρα ≥ 4/6',
     E: '10 πεντάδες · αν βγουν 6 από τα 20 → 3/5 στο 85% των περιπτώσεων',
@@ -648,8 +648,9 @@
     OP: 'Εξάδες από τη δεξαμενή των 1.073 (σίγουρο 5/6 αν βγουν 6 από τα 20) που έχουν τουλάχιστον 5 νούμερα μέσα σε κάποια από τις κρύες οκτάδες· πρώτα όσες είναι ολόκληρες μέσα σε οκτάδα, μετά οι πιο κρύες από την ελεγχόμενη',
     S5: 'Εξάδες από τη δεξαμενή των 1.073 με νούμερα από την προτελευταία κλήρωση με 4 ή 5 κοινά: ≤2/6 σε όσο περισσότερες πρόσφατες κληρώσεις γίνεται, ποτέ πάνω από 4/6 στις τελευταίες 100, όσο γίνεται διαφορετικές μεταξύ τους',
     H5: 'Βρίσκει την πιο πρόσφατη κλήρωση με 4 ή 5 κοινά με την επιλεγμένη και βγάζει τις 10 πιο κρύες πεντάδες που περιέχουν 2 ή 3 από αυτά τα κοινά νούμερα',
-    K6: 'Εξάδες της δεξαμενής των 1.073 χωρίς 3+/6 από την επιλεγμένη κλήρωση και μετά (πάνω από 15 κληρώσεις: έως ένα 3+, πάνω από 30: έως δύο κ.ο.κ.), και χωρίς 4+/6 στις 100 κληρώσεις πριν από αυτήν',
-    K5: 'Οι 10 πιο κρύες πεντάδες της δεξαμενής των 220 με το πολύ ένα 3+/5 από την επιλεγμένη κλήρωση και μετά (δύο πάνω από 15 κληρώσεις, ένα ακόμα ανά 15) και χωρίς 5/5 στις 100 κληρώσεις πριν',
+    K6: 'Εξάδες της δεξαμενής των 1.073 χωρίς κανένα 3+/6 στις 20 κληρώσεις μετά την επιλεγμένη (ή όσες υπάρχουν) και χωρίς 5+/6 στις 100 πριν',
+    K9: 'Εξάδες της δεξαμενής των 90 (σίγουρο 4/6) χωρίς κανένα 3+/6 στις 20 κληρώσεις μετά την επιλεγμένη (ή όσες υπάρχουν) και χωρίς 5+/6 στις 100 πριν',
+    K5: 'Οι 10 πιο κρύες πεντάδες της δεξαμενής των 220 χωρίς κανένα 3+/5 στις 20 κληρώσεις μετά την επιλεγμένη (ή όσες υπάρχουν) και χωρίς 5/5 στις 100 πριν',
     Q6: '5 εξάδες από τη δεξαμενή των 1.073 που ανά δύο μοιράζονται το πολύ 1 νούμερο (το μέγιστο που χωράει)',
     Q5: '12 πεντάδες από τη δεξαμενή των 220 που ανά δύο μοιράζονται το πολύ 1 νούμερο (το μέγιστο που βρέθηκε)',
     W1073: '1.073 εξάδες · αν βγουν 6 από τα 20 → σίγουρα ≥ 5/6 (536,50€ ανά κλήρωση)',
@@ -678,9 +679,9 @@
   SYS.W1073 = POOL6; SYS.W220 = POOL5;
   SYS.Q6 = [[3,4,6,7,13,15],[7,8,12,16,18,19],[4,8,9,11,17,20],[1,2,11,14,15,16],[2,5,10,13,17,19]];   // 5 εξάδες της δεξαμενής 1.073, ανά δύο ≤1 κοινό
   SYS.Q5 = [[4,9,11,16,18],[1,6,7,8,9],[1,14,15,16,17],[3,8,10,15,18],[1,5,18,19,20],[1,10,11,12,13],[2,5,9,10,17],[2,8,12,16,20],[4,7,10,14,20],[2,7,11,15,19],[3,9,12,14,19],[3,6,11,17,20]];   // 12 πεντάδες της δεξαμενής 220, ανά δύο ≤1 κοινό
-  const sysList = () => sxSet.mode === 5 ? OTPL.concat(['OP']) : sxSet.mode === 6 ? ['P5', 'S7'] : sxSet.mode === 4 ? ['S5', 'H5', 'H5P', 'N5', 'N5P', 'Y5'] : sxSet.mode === 1 ? ['Q6', 'Q5', 'K6', 'K5', 'W1073', 'D', 'W220'] : ['E', 'F', 'A', 'B', 'C', 'D'];
+  const sysList = () => sxSet.mode === 5 ? OTPL.concat(['OP']) : sxSet.mode === 6 ? ['P5', 'S7'] : sxSet.mode === 4 ? ['S5', 'H5', 'H5P', 'N5', 'N5P', 'Y5'] : sxSet.mode === 1 ? ['Q6', 'Q5', 'K6', 'K9', 'K5', 'W1073', 'D', 'W220'] : ['E', 'F', 'A', 'B', 'C', 'D'];
   const isF4 = s => s === 'N5' || s === 'N5P' || s === 'H5P' || s === 'Y5' || s === 'H5' || s === 'S5';
-  const isC1 = s => s === 'C5' || s === 'C10' || s === 'K6' || s === 'K5';
+  const isC1 = s => s === 'C5' || s === 'C10' || s === 'K6' || s === 'K9' || s === 'K5';
   const kindName = k => k === 5 ? 'πεντάδες' : 'εξάδες';
   const LS_TRACK = 'kino.sx.tracks.v1', LS_PAY = 'kino.sx.pay.v1', LS_SXSET = 'kino.sx.set.v1';
   let tracks = store.get(LS_TRACK, []);
@@ -837,7 +838,7 @@
   $('#sxDays').addEventListener('change', () => { saveSx(); loadLong(); });
   function renderSysBtns(){
     if (!sysList().includes(sxSet.sys)) sxSet.sys = sysList()[0];
-    $('#sxSysBtns').innerHTML = sysList().map(s => `<button type="button" data-s="${s}" class="${s === sxSet.sys ? 'on' : ''}">${SYSNAME[s]}<small>${isC1(s) ? (s === 'K6' ? 'όσες μείνουν' : s === 'K5' ? '10 πεντάδες' : (s === 'C5' ? '5' : '10') + ' πεντάδες') : s === 'S5' || s === 'OP' ? (sxSet.poolN || 10) + ' εξάδες' : isF4(s) ? '10 πεντάδες' : OTPL.includes(s) ? 'σύνολο ' + SYS[s].length * sxSet.octN : s[0] === 'O' ? (s === 'OX' ? 'μέγιστη απόδοση' : 'ελάχιστες εξάδες') : SYS[s].length + ' ' + kindName(SYS[s][0].length)}</small></button>`).join('');
+    $('#sxSysBtns').innerHTML = sysList().map(s => `<button type="button" data-s="${s}" class="${s === sxSet.sys ? 'on' : ''}">${SYSNAME[s]}<small>${isC1(s) ? (s === 'K6' || s === 'K9' ? 'όσες μείνουν' : s === 'K5' ? '10 πεντάδες' : (s === 'C5' ? '5' : '10') + ' πεντάδες') : s === 'S5' || s === 'OP' ? (sxSet.poolN || 10) + ' εξάδες' : isF4(s) ? '10 πεντάδες' : OTPL.includes(s) ? 'σύνολο ' + SYS[s].length * sxSet.octN : s[0] === 'O' ? (s === 'OX' ? 'μέγιστη απόδοση' : 'ελάχιστες εξάδες') : SYS[s].length + ' ' + kindName(SYS[s][0].length)}</small></button>`).join('');
     $('#sxSysDesc').textContent = SYSDESC[sxSet.sys];
     $('#sxSysBtns').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { sxSet.sys = b.dataset.s; saveSx(); renderSysBtns(); renderGen(); }));
   }
@@ -1207,67 +1208,41 @@
     $('#sxList').innerHTML = o.cols.length ? sixesHtml(o.cols, null, null, null, false, o.n2.map(n => '2/5×' + n)) : '<div class="muted">Δεν βρέθηκαν πεντάδες.</div>';
   }
   // ---- Mode 1: κρύες της δεξαμενής (χωρίς kA+ μετά, χωρίς kB+ στις 100 πριν) ----
-  function coolPool(src, P, kA, kB, step){
+  // κανόνας: κανένα 3+ στις 20 κληρώσεις μετά την επιλεγμένη (ή όσες υπάρχουν) · κανένα 5+ στις 100 πριν
+  function coolRule(src, P){
     const nums = src.order, Hall = sortedHist(), iS = Hall.findIndex(d => d.id === src.id);
     const mask = d => { const s = new Set(d.nums); let m = 0; nums.forEach((x, i) => { if (s.has(x)) m |= 1 << i; }); return m; };
-    const after = Hall.slice(iS + 1).map(mask), allow = step ? Math.max(0, Math.floor((after.length - 1) / step)) : 0, before = Hall.slice(Math.max(0, iS - 100), iS).map(mask);
+    const A = Hall.slice(iS + 1, iS + 21).map(mask), B = Hall.slice(Math.max(0, iS - 100), iS).map(mask);
     const pc = x => { let c = 0; while (x){ x &= x - 1; c++; } return c; };
     const res = [];
     for (const p of P){
       const pm = p.reduce((m, k) => m | (1 << (k - 1)), 0);
-      let mA = 0, sA = 0, nA = 0, ok = true;
-      for (const m of after){ const h = pc(m & pm); if (h >= kA && ++nA > allow){ ok = false; break; } if (h > mA) mA = h; sA += h; }
+      let mx = 0, s = 0, ok = true;
+      for (const m of A){ const h = pc(m & pm); if (h >= 3){ ok = false; break; } if (h > mx) mx = h; s += h; }
       if (!ok) continue;
-      let mB = 0; for (const m of before){ const h = pc(m & pm); if (h >= kB){ ok = false; break; } if (h > mB) mB = h; }
-      if (!ok) continue;
-      res.push({ p, mA, sA, mB, nA });
+      let mB = 0, n4 = 0;
+      for (const m of B){ const h = pc(m & pm); if (h >= 5){ ok = false; break; } if (h > mB) mB = h; if (h === 4) n4++; }
+      if (ok) res.push({ p, mx, s, mB, n4 });
     }
-    res.sort((a, b) => a.nA - b.nA || a.mA - b.mA || a.sA - b.sA || a.mB - b.mB);
-    return { cols: res.map(o => o.p.map(k => nums[k - 1])), meta: res, after: after.length, before: before.length, allow };
-  }
-  function coolPool5(src){
-    const nums = src.order, Hall = sortedHist(), iS = Hall.findIndex(d => d.id === src.id);
-    const mask = d => { const s = new Set(d.nums); let m = 0; nums.forEach((x, i) => { if (s.has(x)) m |= 1 << i; }); return m; };
-    const B = Hall.slice(Math.max(0, iS - 100), iS).map(mask), A = Hall.slice(iS + 1).map(mask);
-    const allow = Math.max(1, Math.ceil(A.length / 15)), pc = x => { let c = 0; while (x){ x &= x - 1; c++; } return c; };
-    const res = [];
-    for (const p of POOL5){
-      const pm = p.reduce((m, k) => m | (1 << (k - 1)), 0);
-      if (B.some(m => pc(m & pm) === 5)) continue;
-      let n3 = 0, mx = 0, s = 0, ok = true;
-      for (const m of A){ const h = pc(m & pm); if (h >= 3 && ++n3 > allow){ ok = false; break; } if (h > mx) mx = h; s += h; }
-      if (ok) res.push({ p, n3, mx, s });
-    }
-    res.sort((a, b) => a.n3 - b.n3 || a.mx - b.mx || a.s - b.s);
-    const top = res.slice(0, 10);
-    return { cols: top.map(o => o.p.map(k => nums[k - 1])), meta: top, nPass: res.length, n0: res.filter(m => m.n3 === 0).length, before: B.length, after: A.length, allow };
-  }
-  function renderGen1K5(){
-    if (!sxSel.own){ sxSel.draw = { ...sxSel.draw, order: sxSel.draw.order.slice() }; sxSel.own = true; }
-    const o = coolPool5(sxSel.src); sxSel.cols = o.cols; sxSel.colsOct = null;
-    const n0 = o.n0;
-    $('#sxGenTitle').textContent = `Κρύες πεντάδες της δεξαμενής των 220 · κλήρωση ${sxSel.src.id}`;
-    $('#sxSrc').innerHTML = `Mode 1 · ${fmtTime(sxSel.src.time)} · καθυστέρηση ${sxSel.delay} · ${o.after} κληρώσεις από τότε<br>` +
-      `Κράτησα τις πεντάδες της δεξαμενής με <b>το πολύ ${o.allow} ${o.allow === 1 ? 'φορά' : 'φορές'} 3+/5</b> από την επιλεγμένη κλήρωση και μετά (1 έως 15 κληρώσεις, 2 έως 30, ένα ακόμα ανά 15) και <b>χωρίς 5/5</b> στις ${o.before} κληρώσεις πριν: ${o.nPass} από 220, από τις οποίες ${n0} χωρίς κανένα 3+.<br>Κρατήθηκαν οι <b>${o.cols.length} πιο κρύες</b> (λιγότερα 3+, μετά μικρότερο μέγιστο, μετά λιγότερα νούμερα συνολικά).` +
-      (o.before < 100 ? ` <span style="color:var(--danger)">Υπάρχουν μόνο ${o.before} αποθηκευμένες κληρώσεις πριν (χρειάζονται 100).</span>` : '');
-    $('#sxFiltInfo').textContent = 'Δεξιά: πόσες φορές 3+/5 από τότε · μέγιστο από τότε · πόσα νούμερα συνολικά από τότε. Το φίλτρο ιστορικού δεν εφαρμόζεται εδώ.';
-    $('#sxCost').textContent = `${o.cols.length} πεντάδες · ${eur(o.cols.length * pay.price)} ανά κλήρωση · έως ${eur(o.cols.length * pay.price * sxSet.max)} για ${sxSet.max} κληρώσεις`;
-    $('#sxList').innerHTML = o.cols.length ? sixesHtml(o.cols, null, null, null, false, o.meta.map(m => `3+×${m.n3} · μέγ. ${m.mx}/5 · Σ ${m.s}`)).replace(/<span class="badge[^"]*">\d\/5<\/span>/g, '') : '<div class="muted">Καμία πεντάδα δεν περνάει τα κριτήρια.</div>';
+    res.sort((a, b) => a.mx - b.mx || a.s - b.s || a.mB - b.mB || a.n4 - b.n4);
+    return { res, after: A.length, before: B.length };
   }
   function renderGen1K(){
-    if (sxSet.sys === 'K5'){ renderGen1K5(); return; }
     if (!sxSel.own){ sxSel.draw = { ...sxSel.draw, order: sxSel.draw.order.slice() }; sxSel.own = true; }
-    const six = sxSet.sys === 'K6', K = six ? 6 : 5, kA = six ? 3 : 2, kB = 4;
-    const o = coolPool(sxSel.src, six ? POOL6 : POOL5, kA, kB, six ? 15 : 0); sxSel.cols = o.cols; sxSel.colsOct = null;
-    const kn = six ? 'εξάδες' : 'πεντάδες', tot = six ? '1.073' : '220';
+    const sys = sxSet.sys, K = sys === 'K5' ? 5 : 6, P = sys === 'K5' ? POOL5 : sys === 'K9' ? SYS.D : POOL6;
+    const tot = sys === 'K5' ? '220' : sys === 'K9' ? '90' : '1.073', kn = K === 5 ? 'πεντάδες' : 'εξάδες';
+    const r = coolRule(sxSel.src, P), top = sys === 'K5' ? r.res.slice(0, 10) : r.res;
+    const nums = sxSel.src.order; sxSel.cols = top.map(o => o.p.map(k => nums[k - 1])); sxSel.colsOct = null;
+    const o = { cols: sxSel.cols };
     $('#sxGenTitle').textContent = `Κρύες ${kn} της δεξαμενής των ${tot} · κλήρωση ${sxSel.src.id}`;
-    $('#sxSrc').innerHTML = `Mode 1 · ${fmtTime(sxSel.src.time)} · καθυστέρηση ${sxSel.delay} · ${o.after} κληρώσεις από τότε<br>` +
-      `Κράτησα τις ${kn} της δεξαμενής με ${o.allow ? '<b>το πολύ ' + o.allow + '</b>' : 'κανένα'} ${kA}+/${K} από την επιλεγμένη κλήρωση και μετά${six ? ' (ανά 15 κληρώσεις από τότε επιτρέπεται ένα ακόμα 3+)' : ''} και χωρίς ${kB}+/${K} στις ${o.before} κληρώσεις πριν: <b>${o.cols.length.toLocaleString('el-GR')}</b> από ${tot}.` +
-      (o.before < 100 ? ` <span style="color:var(--danger)">Υπάρχουν μόνο ${o.before} αποθηκευμένες κληρώσεις πριν (χρειάζονται 100).</span>` : '');
-    $('#sxFiltInfo').textContent = `Δεξιά: μέγιστο από τότε · πόσα νούμερα συνολικά από τότε · μέγιστο στις 100 πριν. Πρώτα οι πιο κρύες. Το φίλτρο ιστορικού δεν εφαρμόζεται εδώ.`;
+    $('#sxSrc').innerHTML = `Mode 1 · ${fmtTime(sxSel.src.time)} · καθυστέρηση ${sxSel.delay}<br>` +
+      `Κράτησα τις ${kn} της δεξαμενής με <b>κανένα 3+/${K}</b> στις ${r.after} κληρώσεις μετά την επιλεγμένη${r.after < 20 ? ' (όσες υπάρχουν μέχρι την πιο πρόσφατη)' : ''} και <b>κανένα ${K === 5 ? '5/5' : '5+/6'}</b> στις ${r.before} κληρώσεις πριν: <b>${r.res.length}</b> από ${tot}.` +
+      (sys === 'K5' && r.res.length > 10 ? ` Κρατήθηκαν οι <b>10 πιο κρύες</b>.` : '') +
+      (r.before < 100 ? ` <span style="color:var(--danger)">Υπάρχουν μόνο ${r.before} αποθηκευμένες κληρώσεις πριν (χρειάζονται 100).</span>` : '');
+    $('#sxFiltInfo').textContent = `Δεξιά: μέγιστο στις κληρώσεις μετά · πόσα νούμερα συνολικά · μέγιστο στις 100 πριν. Πρώτα οι πιο κρύες. Το φίλτρο ιστορικού δεν εφαρμόζεται εδώ.`;
     $('#sxCost').textContent = `${o.cols.length} ${kn} · ${eur(o.cols.length * pay.price)} ανά κλήρωση · έως ${eur(o.cols.length * pay.price * sxSet.max)} για ${sxSet.max} κληρώσεις`;
     const re = new RegExp('<span class="badge[^"]*">\\d\\/' + K + '<\\/span>', 'g');
-    $('#sxList').innerHTML = o.cols.length ? sixesHtml(o.cols, null, null, null, false, o.meta.map(m => (o.allow ? `${kA}+×${m.nA} · ` : '') + `μετά: μέγ. ${m.mA}/${K} · Σ ${m.sA} · πριν: μέγ. ${m.mB}/${K}`)).replace(re, '') : `<div class="muted">Καμία ${six ? 'εξάδα' : 'πεντάδα'} δεν περνάει τα κριτήρια.</div>`;
+    $('#sxList').innerHTML = o.cols.length ? sixesHtml(o.cols, null, null, null, false, top.map(m => `μετά: μέγ. ${m.mx}/${K} · Σ ${m.s} · πριν: μέγ. ${m.mB}/${K}`)).replace(re, '') : `<div class="muted">Καμία ${K === 5 ? 'πεντάδα' : 'εξάδα'} δεν περνάει τα κριτήρια.</div>`;
   }
   // ---- Mode 4: τελευταία κλήρωση με 4 ή 5 κοινά → κρύες πεντάδες με 2 ή 3 από αυτά ----
   // ---- Mode 4: 5 εξάδες με max 2/6, με νούμερα της προτελευταίας κλήρωσης με 4 ή 5 κοινά ----
@@ -1410,7 +1385,7 @@
     if (sxSel.mode === 4 && sxSet.sys === 'S5'){ renderGen4S(); return; }
     if (sxSel.mode === 4 && (sxSet.sys === 'H5' || sxSet.sys === 'H5P')){ renderGen4H(); return; }
     if (sxSel.mode === 4 && isF4(sxSet.sys)){ renderGen4F(); return; }
-    if (sxSel.mode === 1 && (sxSet.sys === 'K6' || sxSet.sys === 'K5')){ renderGen1K(); return; }
+    if (sxSel.mode === 1 && (sxSet.sys === 'K6' || sxSet.sys === 'K9' || sxSet.sys === 'K5')){ renderGen1K(); return; }
     if (sxSel.mode === 1 && isC1(sxSet.sys)){ renderGen1C(); return; }
     sxSel.cols = null; sxSel.colsOct = null;
     if (!sxSel.own){ sxSel.base = sxSel.draw.order.slice(); sxSel.draw = { ...sxSel.draw, order: sxSel.base.slice() }; sxSel.own = true; }
