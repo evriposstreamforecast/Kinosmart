@@ -107,7 +107,7 @@
 </head>
 <body>
 <header>
-  <h1>ΚΙΝΟ Έλεγχος <span style="font-size:11px;opacity:.7">v47</span></h1>
+  <h1>ΚΙΝΟ Έλεγχος <span style="font-size:11px;opacity:.7">v48</span></h1>
   <button id="btnSettings" aria-label="Ρυθμίσεις">⚙︎</button>
 </header>
 
@@ -296,6 +296,13 @@
       <button class="btn small secondary" id="btnCopy">Αντιγραφή</button>
       <button class="btn small secondary" id="btnImport">Εισαγωγή</button>
     </div>
+    <label>Αναβαθμίσεις</label>
+    <div class="muted">Έκδοση που τρέχει: <b id="curVer"></b></div>
+    <div class="row" style="margin-top:8px; flex-wrap:wrap">
+      <button class="btn small secondary" id="btnCheckUpd">Έλεγχος για αναβάθμιση</button>
+      <button class="btn small" id="btnDoUpd" style="display:none">Αναβάθμιση τώρα</button>
+    </div>
+    <div class="muted" id="updInfo" style="margin-top:6px"></div>
     <div style="margin-top:16px; text-align:right"><button class="btn" id="btnCloseSettings">Κλείσιμο</button></div>
   </div>
 </div>
@@ -601,6 +608,29 @@
     $('#settingsSheet').classList.remove('open');
   });
   $('#btnResetApi').addEventListener('click', () => { $('#apiBase').value = DEFAULT_API; });
+  // ---------- Έλεγχος αναβαθμίσεων ----------
+  const verOf = txt => { const m = /ΚΙΝΟ Έλεγχος <span[^>]*>v(\d+)<\/span>/.exec(txt); return m ? +m[1] : null; };
+  const CUR_VER = verOf(document.querySelector('header h1').outerHTML) || 0;
+  const pageUrl = () => location.href.split('#')[0].split('?')[0];
+  $('#curVer').textContent = 'v' + CUR_VER;
+  $('#btnCheckUpd').addEventListener('click', async () => {
+    const info = $('#updInfo'), go = $('#btnDoUpd');
+    go.style.display = 'none'; info.textContent = 'Έλεγχος…';
+    if (location.protocol === 'file:'){ info.textContent = 'Η εφαρμογή τρέχει από αρχείο στη συσκευή· ο έλεγχος γίνεται μόνο από τη διεύθυνση του GitHub.'; return; }
+    try {
+      const r = await fetch(pageUrl() + '?upd=' + Date.now(), { cache: 'reload' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const v = verOf(await r.text());
+      if (v == null) info.textContent = 'Δεν βρέθηκε αριθμός έκδοσης στη σελίδα του GitHub.';
+      else if (v > CUR_VER){ info.innerHTML = `Υπάρχει νεότερη έκδοση: <b>v${v}</b> (τώρα τρέχει η v${CUR_VER}).`; go.style.display = ''; }
+      else info.textContent = `Έχετε την πιο πρόσφατη έκδοση (v${CUR_VER}).` + (v < CUR_VER ? ` Στο GitHub υπάρχει ακόμα η v${v}· ίσως το νέο αρχείο δεν έχει ανέβει ή χρειάζονται λίγα λεπτά για να ενημερωθεί.` : '');
+    } catch (e){ info.textContent = 'Δεν ήταν δυνατός ο έλεγχος (χωρίς σύνδεση;): ' + e.message; }
+  });
+  $('#btnDoUpd').addEventListener('click', async () => {
+    $('#updInfo').textContent = 'Φόρτωση της νέας έκδοσης… Τα δελτία και οι παρακολουθήσεις σας μένουν.';
+    try { await fetch(pageUrl(), { cache: 'reload' }); } catch (e){}
+    location.replace(pageUrl() + '?v=' + Date.now());
+  });
   $('#btnExport').addEventListener('click', () => { $('#backup').value = JSON.stringify(tickets); });
   $('#btnCopy').addEventListener('click', async () => {
     const ta = $('#backup'); if(!ta.value) ta.value = JSON.stringify(tickets);
