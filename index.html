@@ -107,7 +107,7 @@
 </head>
 <body>
 <header>
-  <h1>ΚΙΝΟ Έλεγχος <span style="font-size:11px;opacity:.7">v45</span></h1>
+  <h1>ΚΙΝΟ Έλεγχος <span style="font-size:11px;opacity:.7">v47</span></h1>
   <button id="btnSettings" aria-label="Ρυθμίσεις">⚙︎</button>
 </header>
 
@@ -649,7 +649,7 @@
     S5: 'Εξάδες από τη δεξαμενή των 1.073 με νούμερα από την προτελευταία κλήρωση με 4 ή 5 κοινά: ≤2/6 σε όσο περισσότερες πρόσφατες κληρώσεις γίνεται, ποτέ πάνω από 4/6 στις τελευταίες 100, όσο γίνεται διαφορετικές μεταξύ τους',
     H5: 'Βρίσκει την πιο πρόσφατη κλήρωση με 4 ή 5 κοινά με την επιλεγμένη και βγάζει τις 10 πιο κρύες πεντάδες που περιέχουν 2 ή 3 από αυτά τα κοινά νούμερα',
     K6: 'Εξάδες της δεξαμενής των 1.073 χωρίς κανένα 3+/6 στις 20 κληρώσεις μετά την επιλεγμένη (ή όσες υπάρχουν) και χωρίς 5+/6 στις 100 πριν',
-    K9: 'Εξάδες της δεξαμενής των 90 (σίγουρο 4/6) χωρίς κανένα 3+/6 στις 20 κληρώσεις μετά την επιλεγμένη (ή όσες υπάρχουν) και χωρίς 5+/6 στις 100 πριν',
+    K9: 'Εξάδες της δεξαμενής των 90 (σίγουρο 4/6) χωρίς κανένα 3+/6 στις τουλάχιστον 7 πιο πρόσφατες κληρώσεις και χωρίς 5+/6 στις 100 πιο πρόσφατες κληρώσεις· κρατάει έως 10 με τα λιγότερα 4/6',
     K5: 'Οι 10 πιο κρύες πεντάδες της δεξαμενής των 220 χωρίς κανένα 3+/5 στις 20 κληρώσεις μετά την επιλεγμένη (ή όσες υπάρχουν) και χωρίς 5/5 στις 100 πριν',
     Q6: '5 εξάδες από τη δεξαμενή των 1.073 που ανά δύο μοιράζονται το πολύ 1 νούμερο (το μέγιστο που χωράει)',
     Q5: '12 πεντάδες από τη δεξαμενή των 220 που ανά δύο μοιράζονται το πολύ 1 νούμερο (το μέγιστο που βρέθηκε)',
@@ -838,7 +838,7 @@
   $('#sxDays').addEventListener('change', () => { saveSx(); loadLong(); });
   function renderSysBtns(){
     if (!sysList().includes(sxSet.sys)) sxSet.sys = sysList()[0];
-    $('#sxSysBtns').innerHTML = sysList().map(s => `<button type="button" data-s="${s}" class="${s === sxSet.sys ? 'on' : ''}">${SYSNAME[s]}<small>${isC1(s) ? (s === 'K6' || s === 'K9' ? 'όσες μείνουν' : s === 'K5' ? '10 πεντάδες' : (s === 'C5' ? '5' : '10') + ' πεντάδες') : s === 'S5' || s === 'OP' ? (sxSet.poolN || 10) + ' εξάδες' : isF4(s) ? '10 πεντάδες' : OTPL.includes(s) ? 'σύνολο ' + SYS[s].length * sxSet.octN : s[0] === 'O' ? (s === 'OX' ? 'μέγιστη απόδοση' : 'ελάχιστες εξάδες') : SYS[s].length + ' ' + kindName(SYS[s][0].length)}</small></button>`).join('');
+    $('#sxSysBtns').innerHTML = sysList().map(s => `<button type="button" data-s="${s}" class="${s === sxSet.sys ? 'on' : ''}">${SYSNAME[s]}<small>${isC1(s) ? (s === 'K6' ? 'όσες μείνουν' : s === 'K9' ? 'έως 10 εξάδες' : s === 'K5' ? '10 πεντάδες' : (s === 'C5' ? '5' : '10') + ' πεντάδες') : s === 'S5' || s === 'OP' ? (sxSet.poolN || 10) + ' εξάδες' : isF4(s) ? '10 πεντάδες' : OTPL.includes(s) ? 'σύνολο ' + SYS[s].length * sxSet.octN : s[0] === 'O' ? (s === 'OX' ? 'μέγιστη απόδοση' : 'ελάχιστες εξάδες') : SYS[s].length + ' ' + kindName(SYS[s][0].length)}</small></button>`).join('');
     $('#sxSysDesc').textContent = SYSDESC[sxSet.sys];
     $('#sxSysBtns').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { sxSet.sys = b.dataset.s; saveSx(); renderSysBtns(); renderGen(); }));
   }
@@ -1227,7 +1227,39 @@
     res.sort((a, b) => a.mx - b.mx || a.s - b.s || a.mB - b.mB || a.n4 - b.n4);
     return { res, after: A.length, before: B.length };
   }
+  // 90: τουλάχιστον 7 πιο πρόσφατες κληρώσεις χωρίς 3+ · χωρίς 5+ στις 100 πριν · λιγότερα 4+ πρώτα
+  function coolRule90(src){
+    const nums = src.order, Hall = sortedHist(), iS = Hall.findIndex(d => d.id === src.id);
+    const mask = d => { const s = new Set(d.nums); let m = 0; nums.forEach((x, i) => { if (s.has(x)) m |= 1 << i; }); return m; };
+    const A = Hall.slice(iS + 1).map(mask), B = Hall.filter(d => d.id !== src.id).slice(-100).map(mask), need = Math.min(7, A.length);
+    const pc = x => { let c = 0; while (x){ x &= x - 1; c++; } return c; };
+    const res = [];
+    for (const p of SYS.D){
+      const pm = p.reduce((m, k) => m | (1 << (k - 1)), 0);
+      let run = 0; for (let j = A.length - 1; j >= 0; j--){ if (pc(A[j] & pm) >= 3) break; run++; }
+      if (run < need) continue;
+      let n4 = 0, mB = 0, ok = true;
+      for (const m of B){ const h = pc(m & pm); if (h >= 5){ ok = false; break; } if (h === 4) n4++; if (h > mB) mB = h; }
+      if (ok) res.push({ p, run, n4, mB });
+    }
+    res.sort((a, b) => a.n4 - b.n4 || b.run - a.run);
+    return { nPass: res.length, res: res.slice(0, 10), after: A.length, before: B.length, need };
+  }
+  function renderGen1K90(){
+    if (!sxSel.own){ sxSel.draw = { ...sxSel.draw, order: sxSel.draw.order.slice() }; sxSel.own = true; }
+    const r = coolRule90(sxSel.src), nums = sxSel.src.order;
+    sxSel.cols = r.res.map(o => o.p.map(k => nums[k - 1])); sxSel.colsOct = null;
+    const n = sxSel.cols.length;
+    $('#sxGenTitle').textContent = `Κρύες εξάδες της δεξαμενής των 90 · κλήρωση ${sxSel.src.id}`;
+    $('#sxSrc').innerHTML = `Mode 1 · ${fmtTime(sxSel.src.time)} · καθυστέρηση ${sxSel.delay} · ${r.after} κληρώσεις από τότε<br>` +
+      `Κράτησα τις εξάδες των 90 χωρίς κανένα 3+/6 στις <b>τουλάχιστον ${r.need}</b> πιο πρόσφατες κληρώσεις${r.need < 7 ? ' (όσες υπάρχουν μετά την επιλεγμένη)' : ''} και <b>χωρίς 5+/6</b> στις ${r.before} πιο πρόσφατες κληρώσεις (εκτός της επιλεγμένης): ${r.nPass} από 90.<br>Κρατήθηκαν οι <b>${n}</b> με τα λιγότερα 4/6 σε αυτές τις ${r.before} κληρώσεις (αύξουσα σειρά, έως 10).` +
+      (r.before < 100 ? ` <span style="color:var(--danger)">Υπάρχουν μόνο ${r.before} αποθηκευμένες κληρώσεις πριν (χρειάζονται 100).</span>` : '');
+    $('#sxFiltInfo').textContent = 'Δεξιά: πόσα 4/6 στις 100 πιο πρόσφατες · πόσες πρόσφατες κληρώσεις χωρίς 3+ · μέγιστο στις 100 πιο πρόσφατες. Το φίλτρο ιστορικού δεν εφαρμόζεται εδώ.';
+    $('#sxCost').textContent = `${n} εξάδες · ${eur(n * pay.price)} ανά κλήρωση · έως ${eur(n * pay.price * sxSet.max)} για ${sxSet.max} κληρώσεις`;
+    $('#sxList').innerHTML = n ? sixesHtml(sxSel.cols, null, null, null, false, r.res.map(m => `4/6×${m.n4} · χωρίς 3+: ${m.run} · μέγ. ${m.mB}/6`)).replace(/<span class="badge[^"]*">\d\/6<\/span>/g, '') : '<div class="muted">Καμία εξάδα δεν περνάει τα κριτήρια.</div>';
+  }
   function renderGen1K(){
+    if (sxSet.sys === 'K9'){ renderGen1K90(); return; }
     if (!sxSel.own){ sxSel.draw = { ...sxSel.draw, order: sxSel.draw.order.slice() }; sxSel.own = true; }
     const sys = sxSet.sys, K = sys === 'K5' ? 5 : 6, P = sys === 'K5' ? POOL5 : sys === 'K9' ? SYS.D : POOL6;
     const tot = sys === 'K5' ? '220' : sys === 'K9' ? '90' : '1.073', kn = K === 5 ? 'πεντάδες' : 'εξάδες';
