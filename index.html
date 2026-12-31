@@ -107,7 +107,7 @@
 </head>
 <body>
 <header>
-  <h1>ΚΙΝΟ Έλεγχος <span style="font-size:11px;opacity:.7">v48</span></h1>
+  <h1>ΚΙΝΟ Έλεγχος <span style="font-size:11px;opacity:.7">v49</span></h1>
   <button id="btnSettings" aria-label="Ρυθμίσεις">⚙︎</button>
 </header>
 
@@ -140,10 +140,8 @@
         <label for="date">Ημερομηνία</label>
         <input type="date" id="date">
       </div>
-      <label class="row" style="color:var(--ink);margin-top:12px">
-        <input type="checkbox" id="onlyWins" checked style="width:20px;height:20px"> Μαζί και οι στήλες σε παρακολούθηση
-      </label>
-      <div style="margin-top:12px"><button class="btn" id="btnCheck" style="width:100%">Έλεγχος δελτίων</button></div>
+      <div class="muted" style="margin-top:8px">Ελέγχει τις στήλες που είναι σε παρακολούθηση από τις Προτάσεις. Τα δελτία σας δείχνουν τις επιτυχίες τους στην καρτέλα Δελτία.</div>
+      <div style="margin-top:12px"><button class="btn" id="btnCheck" style="width:100%">Έλεγχος παρακολουθήσεων</button></div>
     </div>
     <div id="results"></div>
   </section>
@@ -354,25 +352,49 @@
     status('');
     if(b.dataset.tab === 'draws' && !$('#drawsList').dataset.loaded) loadRecent();
     if(b.dataset.tab === 'sixes') sxLoad();
+    if(b.dataset.tab === 'tickets') loadTicketDraws(false);
   }));
 
   // ---------- Δελτία ----------
+  let tkDraws = null, tkAt = 0, tkBusy = false, tkErr = '', tkN = store.get('kino.tkN.v1', 150);
+  async function loadTicketDraws(force){
+    if (tkBusy || !tickets.length) return;
+    if (!force && tkDraws && Date.now() - tkAt < 120000) return;
+    tkBusy = true; tkErr = ''; renderTickets();
+    try { tkDraws = await fetchLastN(tkN); tkAt = Date.now(); }
+    catch (e){ tkErr = e.message; }
+    finally { tkBusy = false; renderTickets(); }
+  }
+  function ticketHits(nums){
+    if (!tkDraws || !tkDraws.length) return '';
+    const K = nums.length, arr = tkDraws.map(d => { const s = new Set(d.nums); let n = 0; for (const x of nums) if (s.has(x)) n++; return n; });
+    return `<div style="font-size:12px;margin-top:6px">${distHtml(arr, K)}</div><div style="font-size:11px;${MONO}">${seqHtml(arr, K)}</div>`;
+  }
   function renderTickets(){
     const el = $('#tab-tickets');
     if(!tickets.length){
       el.innerHTML = '<div class="card empty">Δεν έχεις αποθηκευμένα δελτία.<br>Πάτα «＋ Νέο δελτίο» για να προσθέσεις.</div>';
       return;
     }
-    el.innerHTML = tickets.map(t => `
+    const D = tkDraws || [];
+    const head = `<div class="card"><div class="row" style="flex-wrap:wrap">
+        <span style="flex:1" class="muted">${tkBusy ? 'Φόρτωση κληρώσεων…' : tkErr ? '<span style="color:var(--danger)">' + esc(tkErr) + '</span>' : D.length ? `Επιτυχίες στις τελευταίες ${D.length} κληρώσεις (έως ${D[0].id}, ${fmtTime(D[0].time)}), από την πιο πρόσφατη προς τα πίσω.` : ''}</span>
+        <select id="tkN" style="width:auto">${[10, 50, 150].map(n => `<option value="${n}"${n === tkN ? ' selected' : ''}>${n}</option>`).join('')}</select>
+        <button class="btn small secondary" id="tkReload"${tkBusy ? ' disabled' : ''}>Ανανέωση</button></div>
+        ${D.length ? `<div class="muted" style="font-size:12px;margin-top:4px">${hitChip(3, 9, 'μικρή')} ${hitChip(4, 9, 'μεσαία')} ${hitChip(9, 9, 'μεγάλη')}</div>` : ''}</div>`;
+    el.innerHTML = head + tickets.map(t => `
       <div class="card" data-id="${t.id}">
         <div class="row">
           <strong style="flex:1">${esc(t.name || 'Δελτίο')}</strong>
           <span class="badge">${t.nums.length} αριθμ.</span>
           <button class="btn small secondary" data-edit="${t.id}">Επεξ.</button>
         </div>
-        ${ballsHtml(sortNums(t.nums))}
+        ${ballsHtml(sortNums(t.nums), D.length ? new Set(D[0].nums) : null)}
+        ${ticketHits(t.nums)}
       </div>`).join('');
     el.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => openTicket(b.dataset.edit)));
+    $('#tkReload').addEventListener('click', () => loadTicketDraws(true));
+    $('#tkN').addEventListener('change', e => { tkN = +e.target.value; store.set('kino.tkN.v1', tkN); loadTicketDraws(true); });
   }
 
   function buildGrid(){
@@ -424,14 +446,14 @@
     const data = { name: $('#tName').value.trim(), nums: sortNums(picked) };
     if(editing){ Object.assign(tickets.find(x => x.id === editing), data); }
     else tickets.push({ id: uid(), ...data });
-    saveTickets(); renderTickets(); closeTicket();
+    saveTickets(); renderTickets(); closeTicket(); loadTicketDraws(false);
   });
   let delArmed = false;
   $('#btnDelete').addEventListener('click', e => {
     if(!delArmed){ delArmed = true; e.target.textContent = 'Σίγουρα;'; setTimeout(() => { delArmed = false; e.target.textContent = 'Διαγραφή'; }, 3000); return; }
     delArmed = false; e.target.textContent = 'Διαγραφή';
     tickets = tickets.filter(x => x.id !== editing);
-    saveTickets(); renderTickets(); closeTicket();
+    saveTickets(); renderTickets(); closeTicket(); loadTicketDraws(false);
   });
 
   // ---------- API Allwyn (ΟΠΑΠ) ----------
@@ -504,7 +526,7 @@
   $('#date').value = athensDate();
 
   $('#btnCheck').addEventListener('click', async () => {
-    if(!tickets.length && !($('#onlyWins').checked && tracks.length)){ status('Πρόσθεσε πρώτα ένα δελτίο ή βάλε στήλες σε παρακολούθηση.', 'err'); return; }
+    if(!tracks.length){ status('Δεν υπάρχουν στήλες σε παρακολούθηση. Βάλε από την καρτέλα Προτάσεις.', 'err'); return; }
     const btn = $('#btnCheck'); btn.disabled = true; btn.textContent = 'Φόρτωση κληρώσεων…';
     status(''); $('#results').innerHTML = '';
     try{
@@ -516,7 +538,7 @@
       if(!draws.length){ status('Δεν βρέθηκαν κληρώσεις για αυτή την επιλογή.', 'err'); return; }
       renderResults(draws);
     }catch(e){ status(e.message, 'err'); }
-    finally{ btn.disabled = false; btn.textContent = 'Έλεγχος δελτίων'; }
+    finally{ btn.disabled = false; btn.textContent = 'Έλεγχος παρακολουθήσεων'; }
   });
 
   function renderResults(draws){
@@ -532,11 +554,7 @@
     let html = `<div class="muted" style="margin:0 4px 10px">Ελέγχθηκαν ${draws.length} κληρώσεις` +
       (draws.length > 1 ? ` (αρ. ${first.id} – ${last.id})` : ` (αρ. ${last.id}, ${fmtTime(last.time)})`) +
       `. Κάτω από κάθε στήλη: πόσα νούμερά της βγήκαν σε κάθε κλήρωση, από την πιο πρόσφατη προς τα πίσω. ${hitChip(3, 9, 'μικρή')} ${hitChip(4, 9, 'μεσαία')} ${hitChip(9, 9, 'μεγάλη')}</div>`;
-    if (tickets.length){
-      html += `<div class="card"><strong>Δελτία</strong>` + tickets.map((t, i) =>
-        `<div style="margin-top:8px"><b style="font-size:13px">${esc(t.name || 'Δελτίο')}</b>${rowHtml(t.nums, '', i % 2 === 0)}</div>`).join('') + `</div>`;
-    }
-    if ($('#onlyWins').checked && tracks.length){
+    if (tracks.length){
       tracks.forEach(t => {
         const cols = t.cols || makeSixes(t.order, t.sys);
         const title = (t.mode ? 'M' + t.mode + ' · ' : '') + 'Κλήρωση ' + t.src + ' · ' + (SYSNAME[t.sys] || t.sys) + ' (' + cols.length + ')';
@@ -1606,7 +1624,7 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('#tab-sixes').hidden) sxLoad(); });
   renderSysBtns(); renderModeBtns(); renderTracks();
 
-  buildGrid(); renderTickets();
+  buildGrid(); renderTickets(); loadTicketDraws(false);
 })();
 </script>
 </body>
